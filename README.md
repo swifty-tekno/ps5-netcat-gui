@@ -8,6 +8,7 @@ No relay and nothing to install. The page talks straight to the
 the payload's stdout streams back over the same HTTP response and shows up in the page console.
 
 - **Catalog search**: use the Payloads and Repositories tabs to search collapsible, source-grouped payload cards with names, versions, filenames, descriptions, and available metadata. Add, reorder, and remove custom JSON catalogs; the Official Repository and PS5 Payloads (NG) are built in. The custom source list and order persist in this browser's local storage. Search matches payload names, filenames, versions, categories, and authors.
+- **Theme**: cycle between Device, Light, and Dark from the button in the page header. The selection is saved in this browser; Device follows your system setting.
 - **From URL**: the selected payload URL goes to the console as-is (e.g. a GitHub release `.elf`). The PS5 must be able to reach it.
 - Chrome/Edge: the HTTPS page reaching a LAN IP triggers the *Local Network Access* permission prompt (the page passes
   `targetAddressSpace: 'local'`). Other browsers block that mixed content, so the page offers **OPEN IN NEW TAB**: a top-level
