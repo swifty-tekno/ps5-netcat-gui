@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PAYLOAD//SEND — PS5 payload sender, no relay</title>
-<meta name="description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta name="description" content="Search payload repositories and send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install.">
 <meta name="theme-color" content="#05060a">
 <link rel="canonical" href="https://swifty-tekno.github.io/ps5-netcat-gui/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12' rx='3' fill='%2339ff9f'/%3E%3C/svg%3E">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="PAYLOAD//SEND">
 <meta property="og:url" content="https://swifty-tekno.github.io/ps5-netcat-gui/">
 <meta property="og:title" content="PAYLOAD//SEND — Ship PS5 payloads from your browser">
-<meta property="og:description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta property="og:description" content="Search payload repositories and send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install.">
 <meta property="og:image" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
 <meta property="og:image:secure_url" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="PAYLOAD//SEND: Ship your payload. Send .elf payloads to your PS5 straight from the browser.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PAYLOAD//SEND — Ship PS5 payloads from your browser">
-<meta name="twitter:description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta name="twitter:description" content="Search payload repositories and send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install.">
 <meta name="twitter:image" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
 <meta name="twitter:image:alt" content="PAYLOAD//SEND: Ship your payload.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,7 +278,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
 <script type="module">
-import { DEFAULT_REPOSITORIES, latestPayloadManagerNgAsset, normalizeRepositoryUrl, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
+import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -312,22 +312,6 @@ $('probe').onclick=async()=>{
   catch(e){log(e.name==='AbortError'?'no answer within 5 s: is elfldr running and the IP right?':'probe failed: '+blockedHint,'e');showFallback(url)}
 };
 
-const QUICK=[
-  ['WebKit Autoloader Installer','v0.7.1','https://github.com/itsPLK/ps5-webkit-autoloader/releases/download/v0.7.1/webkit-autoloader-installer_v0.7.1.elf'],
-  ['FTP Server','v0.22','https://github.com/ps5-payload-dev/ftpsrv/releases/download/v0.22/ftpsrv-ps5-install.elf'],
-  ['PKG Manager','v1.5.1','https://github.com/itsPLK/ps5-pkg-manager/releases/download/v1.5.1/pkg-manager_v1.5.1.elf'],
-  ['Web File Manager','v1.13-rc2','https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.13-rc2/web-file-mgr-v1.13-rc2.elf'],
-  ['Web File Manager 7z helper','v1.13-rc2','https://github.com/owendswang/ps5-web-file-manager/releases/download/v1.13-rc2/wfm-7zip-helper.elf'],
-  ['PS5 How Long To Beat','v0.2.0','https://github.com/heydemoura/ps5-hltb/releases/download/v0.2.0/hltb.elf'],
-  ['Payload Manager','v0.6.3','https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.3/pldmgr_v0.6.3.elf'],
-  ['Payload Manager NG','latest','', 'payload-manager-ng'],
-  ['Elf Arsenal','v1.6.0','https://git.etawen.dev/soniciso/sonicloader/releases/download/v1.6.0-elf-arsenal-rebrand/sonic-loader.elf'],
-  ['ProsperoMgr','v1.2','https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2/ProsperoMgr.elf'],
-];
-const QUICK_PAYLOADS=QUICK.map(([name,version,url,latestRelease])=>({
-  name,version,url:url||'',latestRelease:latestRelease==='payload-manager-ng',
-  filename:url?url.split('/').pop():'Latest ELF release',source_name:'Quick send',description:''
-}));
 const REPOSITORY_STORAGE_KEY='payloadRepositories';
 const MAX_CATALOG_BYTES=16*1024*1024;
 const MAX_VISIBLE_PAYLOADS=100;
@@ -428,21 +412,6 @@ async function fetchRepository(source){
   }finally{clearTimeout(timeout)}
 }
 
-async function fetchLatestPayloadManagerNg(){
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
-  try{
-    const response=await fetch('https://api.github.com/repos/corgan2222/ps5-payload-manager/releases/latest',{
-      headers:{Accept:'application/vnd.github+json'},signal:controller.signal,cache:'no-store'
-    });
-    if(!response.ok)throw new Error(`GitHub API returned HTTP ${response.status}.`);
-    return latestPayloadManagerNgAsset(await response.json());
-  }catch(error){
-    if(error.name==='AbortError')throw new Error('GitHub release lookup timed out after 15 seconds.');
-    if(error instanceof TypeError)throw new Error(`GitHub release lookup failed (network or CORS): ${error.message}`);
-    throw error;
-  }finally{clearTimeout(timeout)}
-}
-
 function moveRepository(url,direction){
   const firstCustomIndex=DEFAULT_REPOSITORIES.length;
   const index=repositories.findIndex(source=>source.url===url),nextIndex=index+direction;
@@ -508,17 +477,16 @@ function renderRepositories(){
 
 function renderPayloads(){
   const container=$('payloadGroups'),query=$('payloadSearch').value;
-  const groups=[{name:'Quick send',isQuick:true,payloads:QUICK_PAYLOADS}];
+  const groups=[];
   repositories.forEach(source=>{
     const catalog=repositoryCatalogs.get(source.url);
-    if(catalog)groups.push({name:source.name,isQuick:false,payloads:catalog.payloads});
+    if(catalog)groups.push({name:source.name,payloads:catalog.payloads});
   });
   const matches=groups.map(group=>{
     const seen=new Set();
     const payloads=group.payloads.map(payload=>({...payload,source_name:group.name}));
     return {
       name:group.name,
-      isQuick:group.isQuick,
       payloads:searchPayloads(payloads,query).filter(payload=>{
         if(seen.has(payload.url))return false;
         seen.add(payload.url);return true;
@@ -549,27 +517,24 @@ function renderPayloads(){
       const details=document.createElement('span'),titleRow=document.createElement('span');
       const name=document.createElement('span'),filename=document.createElement('span');
       button.className='payload-card';button.type='button';
-      button.title=payload.latestRelease
-        ?'Look up and send the latest Payload Manager NG release.'
-        :`Send ${payload.name}\n${payload.url}`;
+      button.title=`Send ${payload.name}\n${payload.url}`;
       icon.className='payload-icon';icon.setAttribute('aria-hidden','true');
       icon.textContent=(payload.name.trim()[0]||'?').toUpperCase();
       details.className='payload-content';
       titleRow.className='payload-title-row';
       name.className='payload-name';name.textContent=payload.name;
       titleRow.append(name);
-      let versionBadge;
       if(payload.version){
-        versionBadge=document.createElement('span');
+        const versionBadge=document.createElement('span');
         versionBadge.className='payload-version';versionBadge.textContent=payload.version;
         titleRow.append(versionBadge);
       }
       filename.className='payload-filename';filename.textContent=payload.filename;
       details.append(titleRow,filename);
-      if(payload.description||!group.isQuick){
+      if(payload.description){
         const description=document.createElement('span');
         description.className='payload-description';
-        description.textContent=payload.description||'No description available.';
+        description.textContent=payload.description;
         details.append(description);
       }
       const metadata=document.createElement('span');
@@ -587,34 +552,12 @@ function renderPayloads(){
       }
       if(metadata.childNodes.length)details.append(metadata);
       button.append(icon,details);
-      button.onclick=async()=>{
+      button.onclick=()=>{
         const {ip,port}=target();
         if(!ip||!(port>0&&port<65536))return log('enter the PS5 IP and port first','w');
-        if(group.isQuick){
-          if(payload.latestRelease){
-            button.disabled=true;
-            log('looking up the latest Payload Manager NG release...','p');
-            try{
-              const latest=await fetchLatestPayloadManagerNg();
-              payload.version=latest.version;payload.filename=latest.filename;
-              if(versionBadge)versionBadge.textContent=latest.version;
-              filename.textContent=latest.filename;
-              button.title=`Send ${payload.name}\n${latest.url}`;
-              log(`quick send: ${payload.name} ${latest.version}`,'p');
-              await send({url:latest.url,label:payload.name});
-            }catch(error){
-              console.error('Could not resolve the latest Payload Manager NG release:',error);
-              log(`error: ${error.message||'Could not resolve the latest release.'}`,'e');
-            }finally{button.disabled=!!ctl}
-          }else{
-            log(`quick send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
-            await send({url:payload.url,label:payload.name});
-          }
-        }else{
-          $('purl').value=payload.url;refresh();
-          log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
-          send();
-        }
+        $('purl').value=payload.url;refresh();
+        log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
+        send();
       };
       grid.append(button);
     });

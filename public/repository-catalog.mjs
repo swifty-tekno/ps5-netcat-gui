@@ -83,31 +83,6 @@ export function parseRepositoryCatalog(data, sourceUrl) {
   return { name, url, payloads: entries, skipped: payloads.length - entries.length };
 }
 
-export function latestPayloadManagerNgAsset(release) {
-  if (!release || typeof release !== 'object' || !Array.isArray(release.assets)) {
-    throw new Error('GitHub returned an invalid Payload Manager NG release.');
-  }
-
-  const asset = release.assets.find((item) =>
-    item
-    && typeof item.name === 'string'
-    && item.name.startsWith('pldmgr-ng_v')
-    && item.name.toLowerCase().endsWith('.elf'));
-  if (!asset || typeof asset.browser_download_url !== 'string') {
-    throw new Error('The latest Payload Manager NG release has no matching ELF asset.');
-  }
-
-  const url = normalizeRepositoryUrl(asset.browser_download_url);
-  if (!url.startsWith('https://github.com/corgan2222/ps5-payload-manager/releases/download/')) {
-    throw new Error('GitHub returned an unexpected Payload Manager NG download URL.');
-  }
-  if (typeof release.tag_name !== 'string' || !release.tag_name.trim()) {
-    throw new Error('GitHub returned a release without a version tag.');
-  }
-
-  return { url, version: release.tag_name.trim(), filename: asset.name };
-}
-
 export function searchPayloads(payloads, query) {
   const terms = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return payloads;
