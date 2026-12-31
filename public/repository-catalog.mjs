@@ -12,20 +12,23 @@ export const DEFAULT_REPOSITORIES = [
   {
     name: 'kstuff-ng-p2k',
     url: 'https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest/download/repo.json',
-    apiUrl: 'https://api.github.com/repos/Pharaoh2k/kstuff-ng-p2k/releases/latest',
     type: 'github-release',
     repository: 'Pharaoh2k/kstuff-ng-p2k',
     assetPrefix: 'kstuff-ng-p2k-',
+    iconUrl: 'https://raw.githubusercontent.com/Pharaoh2k/kstuff-ng-p2k/main/.github/assets/kstuff-ng.svg',
+    iconPosition: '80% center',
     category: 'Kernel Exploit',
     author: 'Pharaoh2k',
   },
   {
     name: 'ElKerninoStuff (kstuff-ng 14.xx)',
     url: 'https://github.com/Fenix46/kstuff-ng-14.xx/releases/latest/download/repo.json',
-    apiUrl: 'https://api.github.com/repos/Fenix46/kstuff-ng-14.xx/releases/latest',
     type: 'github-release',
     repository: 'Fenix46/kstuff-ng-14.xx',
     assetName: 'kstuff.elf',
+    iconsUrl: 'https://raw.githubusercontent.com/Fenix46/kstuff-ng-14.xx/main/.github/assets/icons.json',
+    iconKey: 'elkerninostuff',
+    iconUrl: 'https://raw.githubusercontent.com/Fenix46/kstuff-ng-14.xx/main/.github/assets/elkerninostuff-icon.jpg',
     category: 'Kernel Exploit',
     author: 'Fenix46',
   },
@@ -41,6 +44,9 @@ export const DEFAULT_REPOSITORIES = [
     type: 'github-release',
     repository: 'Fenix46/ShadowMountPlus-14.23',
     assetName: 'shadowmountplus.elf',
+    iconKey: '2d83b692b57d424d0165cad9be37d9e0abe47a17dca0d7c6b9c05c30c4a0ab90',
+    iconSourceUrl: 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json',
+    iconUrl: 'https://raw.githubusercontent.com/Fenix46/ShadowMountPlus-14.23/main/smp_icon.png',
     category: 'Games',
     author: 'Fenix46',
     port: 10101,
@@ -200,11 +206,29 @@ export function parseLatestReleaseCatalog(release, source) {
       category: source.category || '',
       author: source.author || '',
       port: source.port || '',
+      icon_key: source.iconKey || '',
       source_name: source.name,
       source_url: url,
     }],
     iconsUrl: '',
   };
+}
+
+export function parseMirroredReleaseCatalog(snapshot, source) {
+  if (!snapshot || typeof snapshot !== 'object' || !Array.isArray(snapshot.repositories)) {
+    throw new Error('Static release catalog must contain a repositories array.');
+  }
+  const record = snapshot.repositories.find((item) => item && item.url === source.url);
+  if (!record) {
+    throw new Error(`Static release catalog has no entry for ${source.name}.`);
+  }
+  const catalog = parseRepositoryCatalog({
+    name: record.name || source.name,
+    icons_url: record.iconsUrl || source.iconsUrl,
+    payloads: record.payloads,
+  }, source.url);
+  if (!catalog.iconsUrl && source.iconsUrl) catalog.iconsUrl = source.iconsUrl;
+  return catalog;
 }
 
 export function searchPayloads(payloads, query) {

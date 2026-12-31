@@ -5,6 +5,7 @@ import {
   DEFAULT_REPOSITORY,
   normalizeRepositoryUrl,
   parseLatestReleaseCatalog,
+  parseMirroredReleaseCatalog,
   parseRepositoryCatalog,
   parseRepositoryIcons,
   resolveRepositoryAssetUrl,
@@ -41,6 +42,42 @@ test('default sources include official, NG, and community catalogs', () => {
     DEFAULT_REPOSITORIES[1].iconsUrl,
     'https://corgan2222.github.io/PS5-Repository-List/json/payload_icons.json',
   );
+  const kstuff = DEFAULT_REPOSITORIES[2];
+  const elkernino = DEFAULT_REPOSITORIES[3];
+  const shadowMount = DEFAULT_REPOSITORIES[5];
+  assert.equal(
+    kstuff.iconUrl,
+    'https://raw.githubusercontent.com/Pharaoh2k/kstuff-ng-p2k/main/.github/assets/kstuff-ng.svg',
+  );
+  assert.equal(
+    elkernino.iconsUrl,
+    'https://raw.githubusercontent.com/Fenix46/kstuff-ng-14.xx/main/.github/assets/icons.json',
+  );
+  assert.equal(elkernino.iconKey, 'elkerninostuff');
+  assert.equal(kstuff.apiUrl, undefined);
+  assert.equal(elkernino.apiUrl, undefined);
+  assert.equal(shadowMount.iconKey, '2d83b692b57d424d0165cad9be37d9e0abe47a17dca0d7c6b9c05c30c4a0ab90');
+  assert.equal(shadowMount.iconSourceUrl, DEFAULT_REPOSITORIES[1].url);
+});
+
+test('loads mirrored release entries without needing a browser GitHub API request', () => {
+  const source = DEFAULT_REPOSITORIES[3];
+  const catalog = parseMirroredReleaseCatalog({
+    repositories: [{
+      url: source.url,
+      name: source.name,
+      iconsUrl: source.iconsUrl,
+      payloads: [{
+        ...entry,
+        icon_key: source.iconKey,
+      }],
+    }],
+  }, source);
+  assert.equal(catalog.name, source.name);
+  assert.equal(catalog.iconsUrl, source.iconsUrl);
+  assert.equal(catalog.payloads[0].icon_key, source.iconKey);
+  assert.throws(() => parseMirroredReleaseCatalog({ repositories: [] }, source), /no entry/);
+  assert.throws(() => parseMirroredReleaseCatalog({}, source), /repositories array/);
 });
 
 test('builds a safe payload catalog from the latest GitHub ELF release', () => {
@@ -58,6 +95,7 @@ test('builds a safe payload catalog from the latest GitHub ELF release', () => {
   assert.equal(catalog.payloads[0].category, 'Games');
   assert.equal(catalog.payloads[0].port, 10101);
   assert.equal(catalog.payloads[0].id, source.repository);
+  assert.equal(catalog.payloads[0].icon_key, source.iconKey);
   assert.equal(catalog.payloads[0].source, `https://github.com/${source.repository}`);
   assert.throws(() => parseLatestReleaseCatalog({
     tag_name: 'v2',

@@ -303,7 +303,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
 <script type="module">
-import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseLatestReleaseCatalog, parseRepositoryCatalog, parseRepositoryIcons, resolveRepositoryAssetUrl, searchPayloads } from './repository-catalog.mjs';
+import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseMirroredReleaseCatalog, parseRepositoryCatalog, parseRepositoryIcons, resolveRepositoryAssetUrl, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -651,13 +651,37 @@ async function readCatalogJson(response,maxBytes=MAX_CATALOG_BYTES,label='Catalo
   return JSON.parse(await readResponseText(response,maxBytes,label));
 }
 
+let bundledReleaseCatalogPromise=null;
+
+function readBundledReleaseCatalog(signal){
+  if(!bundledReleaseCatalogPromise){
+    const request=(async()=>{
+      const response=await fetch(new URL('release-catalog.json',location.href),{
+        signal,cache:'no-store',
+      });
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      return readCatalogJson(response,MAX_CATALOG_BYTES,'Static release catalog');
+    })();
+    bundledReleaseCatalogPromise=request;
+    request.catch(()=>{
+      if(bundledReleaseCatalogPromise===request)bundledReleaseCatalogPromise=null;
+    });
+  }
+  return bundledReleaseCatalogPromise;
+}
+
 async function fetchRepository(source){
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
   try{
-    const response=await fetch(source.apiUrl||source.url,{signal:controller.signal,cache:'no-store'});
+    if(source.type==='github-release'){
+      return parseMirroredReleaseCatalog(
+        await readBundledReleaseCatalog(controller.signal),
+        source,
+      );
+    }
+    const response=await fetch(source.url,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     const data=await readCatalogJson(response);
-    if(source.type==='github-release')return parseLatestReleaseCatalog(data,source);
     const catalog=parseRepositoryCatalog(data,source.url);
     if(!catalog.iconsUrl&&source.iconsUrl)catalog.iconsUrl=source.iconsUrl;
     return catalog;
@@ -865,15 +889,22 @@ function togglePayloadFavorite(payload){
 
 function payloadIconSource(payload){
   const sourceUrl=payload.source_url;
-  const catalog=repositoryCatalogs.get(sourceUrl);
-  const source=repositories.find(item=>item.url===sourceUrl);
-  const expectedUrl=resolveRepositoryAssetUrl(catalog?.iconsUrl||source?.iconsUrl,sourceUrl);
-  const cached=repositoryIcons.get(sourceUrl);
+  const sourceConfig=DEFAULT_REPOSITORIES.find(item=>item.url===sourceUrl);
+  const iconSourceUrl=sourceConfig?.iconSourceUrl||sourceUrl;
+  const catalog=repositoryCatalogs.get(iconSourceUrl);
+  const source=DEFAULT_REPOSITORIES.find(item=>item.url===iconSourceUrl)
+    ||repositories.find(item=>item.url===iconSourceUrl);
+  const expectedUrl=resolveRepositoryAssetUrl(catalog?.iconsUrl||source?.iconsUrl,iconSourceUrl);
+  const cached=repositoryIcons.get(iconSourceUrl);
   if(payload.icon_key&&cached&&cached.iconsUrl===expectedUrl&&cached.icons[payload.icon_key]){
     return cached.icons[payload.icon_key];
   }
-  return typeof payload.icon==='string'&&payload.icon.length<=12288&&SAFE_IMAGE_DATA.test(payload.icon)
-    ?payload.icon:'';
+  if(typeof payload.icon==='string'&&payload.icon.length<=12288&&SAFE_IMAGE_DATA.test(payload.icon)){
+    return payload.icon;
+  }
+  return sourceConfig?.iconUrl
+    &&resolveRepositoryAssetUrl(sourceConfig.iconUrl,sourceUrl)===sourceConfig.iconUrl
+      ?sourceConfig.iconUrl:'';
 }
 
 function makePayloadIcon(payload,className='payload-icon'){
@@ -881,6 +912,11 @@ function makePayloadIcon(payload,className='payload-icon'){
   if(src){
     const image=document.createElement('img');
     image.className=className;image.src=src;image.alt=payload.name;image.loading='lazy';
+    image.referrerPolicy='no-referrer';
+    const sourceConfig=DEFAULT_REPOSITORIES.find(item=>item.url===payload.source_url);
+    if(src===sourceConfig?.iconUrl&&sourceConfig.iconPosition){
+      image.style.objectPosition=sourceConfig.iconPosition;
+    }
     image.onerror=()=>{
       const fallback=document.createElement('span');
       fallback.className=className;fallback.setAttribute('aria-hidden','true');
@@ -1299,6 +1335,7 @@ async function refreshRepositories(force=false,retryFailures=false){
     ?repositoryErrors.has(source.url)
     :force||!nextTimestamps.has(source.url)
       ||now-nextTimestamps.get(source.url)>=REPOSITORY_CACHE_MAX_AGE);
+  if(pending.some(source=>source.type==='github-release'))bundledReleaseCatalogPromise=null;
   $('refreshRepos').disabled=true;
   if(!pending.length){
     await refreshRepositoryIcons();
