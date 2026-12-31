@@ -104,7 +104,9 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .fallback{display:none;margin-top:12px} .fallback.show{display:block}
 .fallback a{display:block;text-align:center;text-decoration:none}
 .quick{margin-top:22px}
-.catalog-card{grid-column:auto}
+.catalog-card,.favorites-card{grid-column:1/-1}
+.favorites-card[hidden]{display:none}
+.favorites-card .qgrid{margin-top:0}
 .catalog-card .quick{margin-top:0}
 .catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .catalog-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
@@ -259,8 +261,14 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
       <div class="ct"><span>CONSOLE</span><div class="dots"><i></i><i></i><i></i></div></div>
       <div class="term" id="term"></div>
     </section>
+  </div>
 
-    <section class="card catalog-card">
+  <section class="card favorites-card" id="favoritesSection" hidden>
+    <div class="ct"><span>FAVORITES</span><span id="favoriteCount"></span></div>
+    <div class="qgrid" id="favoritePayloads"></div>
+  </section>
+
+  <section class="card catalog-card">
       <div class="ct"><span>PAYLOAD CATALOG</span><span>SEARCH &amp; SEND</span></div>
       <div class="tabs catalog-tabs" role="tablist" aria-label="Payload catalog">
         <button class="on" id="payloadsTab" type="button" role="tab" aria-selected="true" aria-controls="payloadsPanel">PAYLOADS</button>
@@ -290,8 +298,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
           <button class="btn sec" id="cancelRepoButton" type="button">CANCEL</button>
         </form>
       </section>
-    </section>
-  </div>
+  </section>
 </main>
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
@@ -907,6 +914,66 @@ function makePayloadTag(value,extraClass=''){
   return tag;
 }
 
+function makePayloadCard(payload){
+  const card=document.createElement('article'),button=document.createElement('button');
+  const details=document.createElement('span'),titleRow=document.createElement('span');
+  const name=document.createElement('span'),filename=document.createElement('span');
+  card.className='payload-card';
+  button.className='payload-card-open';button.type='button';
+  button.title=`View details for ${payload.name}`;
+  const icon=makePayloadIcon(payload);
+  details.className='payload-content';
+  titleRow.className='payload-title-row';
+  name.className='payload-name';name.textContent=payload.name;
+  titleRow.append(name);
+  if(payload.version){
+    const versionBadge=document.createElement('span');
+    versionBadge.className='payload-version';versionBadge.textContent=payload.version;
+    titleRow.append(versionBadge);
+  }
+  filename.className='payload-filename';filename.textContent=payload.filename;
+  details.append(titleRow,filename);
+  if(payload.description){
+    const description=document.createElement('span');
+    description.className='payload-description';description.textContent=payload.description;
+    details.append(description);
+  }
+  const metadata=document.createElement('span');metadata.className='payload-meta';
+  for(const value of [payload.category,payload.author]){
+    if(value)metadata.append(makePayloadTag(value));
+  }
+  if(Number.isFinite(payload.stars)&&payload.stars>0){
+    metadata.append(makePayloadTag(`★ ${payload.stars}`,'payload-stars'));
+  }
+  if(metadata.childNodes.length)details.append(metadata);
+  button.append(icon,details);
+  button.onclick=()=>openPayloadDetails(payload);
+  card.append(makeFavoriteButton(payload),button);
+  return card;
+}
+
+function getFavoritePayloads(){
+  const favorites=[];
+  repositories.forEach(source=>{
+    const catalog=repositoryCatalogs.get(source.url);
+    if(!catalog)return;
+    catalog.payloads.forEach(payload=>{
+      const item={...payload,source_name:source.name};
+      if(favoritePayloadKeys.has(payloadFavoriteKey(item)))favorites.push(item);
+    });
+  });
+  return favorites;
+}
+
+function renderFavorites(){
+  const section=$('favoritesSection'),container=$('favoritePayloads');
+  const favorites=getFavoritePayloads();
+  section.hidden=!favorites.length;
+  $('favoriteCount').textContent=`${favorites.length} saved`;
+  container.textContent='';
+  favorites.forEach(payload=>container.append(makePayloadCard(payload)));
+}
+
 function safeExternalUrl(value,baseUrl){
   return resolveRepositoryAssetUrl(value,baseUrl||'https://example.com/');
 }
@@ -1168,6 +1235,7 @@ function renderPayloads(){
   const container=$('payloadGroups'),query=$('payloadSearch').value;
   const browser=$('payloadBrowser'),detail=$('payloadDetail');
   browser.hidden=!!selectedPayload;detail.hidden=!selectedPayload;
+  renderFavorites();
   updateFavoritesFilter();
   if(selectedPayload){renderPayloadDetail(selectedPayload);return}
   const groups=[];
@@ -1209,43 +1277,7 @@ function renderPayloads(){
     heading.append(title,count);
     content.className='payload-source-content';
     grid.className='qgrid';
-    group.payloads.slice(0,MAX_VISIBLE_PAYLOADS).forEach(payload=>{
-      const card=document.createElement('article'),button=document.createElement('button');
-      const details=document.createElement('span'),titleRow=document.createElement('span');
-      const name=document.createElement('span'),filename=document.createElement('span');
-      card.className='payload-card';
-      button.className='payload-card-open';button.type='button';
-      button.title=`View details for ${payload.name}`;
-      const icon=makePayloadIcon(payload);
-      details.className='payload-content';
-      titleRow.className='payload-title-row';
-      name.className='payload-name';name.textContent=payload.name;
-      titleRow.append(name);
-      if(payload.version){
-        const versionBadge=document.createElement('span');
-        versionBadge.className='payload-version';versionBadge.textContent=payload.version;
-        titleRow.append(versionBadge);
-      }
-      filename.className='payload-filename';filename.textContent=payload.filename;
-      details.append(titleRow,filename);
-      if(payload.description){
-        const description=document.createElement('span');
-        description.className='payload-description';description.textContent=payload.description;
-        details.append(description);
-      }
-      const metadata=document.createElement('span');metadata.className='payload-meta';
-      for(const value of [payload.category,payload.author]){
-        if(value)metadata.append(makePayloadTag(value));
-      }
-      if(Number.isFinite(payload.stars)&&payload.stars>0){
-        metadata.append(makePayloadTag(`★ ${payload.stars}`,'payload-stars'));
-      }
-      if(metadata.childNodes.length)details.append(metadata);
-      button.append(icon,details);
-      button.onclick=()=>openPayloadDetails(payload);
-      card.append(makeFavoriteButton(payload),button);
-      grid.append(card);
-    });
+    group.payloads.slice(0,MAX_VISIBLE_PAYLOADS).forEach(payload=>grid.append(makePayloadCard(payload)));
     if(group.payloads.length>MAX_VISIBLE_PAYLOADS){
       const note=document.createElement('div');
       note.className='catalog-empty';
