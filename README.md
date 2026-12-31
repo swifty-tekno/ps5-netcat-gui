@@ -15,6 +15,7 @@ the payload's stdout streams back over the same HTTP response and shows up in th
   `targetAddressSpace: 'local'`). Other browsers block that mixed content, so the page offers **OPEN IN NEW TAB**: a top-level
   navigation to the same `http://<ps5>:9021/?uri=...` URL, which works everywhere.
 - **Quick send**: one-click buttons for popular payloads (FTP Server, PKG Manager, Payload Manager, Elf Arsenal, ProsperoMgr, …) appear alongside catalog search results.
+- **Payload Manager NG**: its quick-send button checks GitHub's latest release API when selected and chooses that release's versioned `.elf` asset, so it can follow future releases.
 - **PROBE** sends `GET /__payloadsend_probe__`; elfldr answers with an `[elfldr.elf] Error ...` line, which shows it is listening.
 - Limitations: sends payloads by URL only; the PS5 must be able to reach the URL. Needs the ps5-payload-dev elfldr (raw-only loaders such as a 9020 bin loader don't speak HTTP).
 
