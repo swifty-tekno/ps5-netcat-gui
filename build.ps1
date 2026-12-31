@@ -7,6 +7,7 @@ if (Test-Path -LiteralPath $dist) {
 New-Item -ItemType Directory -Path $dist | Out-Null
 
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'public\index.html') -Destination $dist
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'public\repository-catalog.mjs') -Destination $dist
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'og\og.jpg') -Destination $dist
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'og\og.png') -Destination $dist
 

@@ -9,13 +9,16 @@ No relay and nothing to install. The page talks straight to the
 `GET http://<ps5>:9021/?uri=<url>[&args=..][&pipe=0]` and **downloads the payload itself**. With the default `pipe=1`,
 the payload's stdout streams back over the same HTTP response and shows up in the page console.
 
-- **From URL**: the URL goes to the console as-is (e.g. a GitHub release `.elf`). The PS5 must be able to reach it.
+- **Catalog search**: use the Payloads and Repositories tabs to search collapsible, source-grouped payload cards with names, versions, filenames, descriptions, and available metadata. Add, reorder, and remove custom JSON catalogs; the Official Repository and PS5 Payloads (NG) are built in. The custom source list and order persist in this browser's local storage. Search matches payload names, filenames, versions, categories, and authors.
+- **From URL**: the selected payload URL goes to the console as-is (e.g. a GitHub release `.elf`). The PS5 must be able to reach it.
 - Chrome/Edge: the HTTPS page reaching a LAN IP triggers the *Local Network Access* permission prompt (the page passes
   `targetAddressSpace: 'local'`). Other browsers block that mixed content, so the page offers **OPEN IN NEW TAB**: a top-level
   navigation to the same `http://<ps5>:9021/?uri=...` URL, which works everywhere.
-- **Quick send**: one-click buttons for popular payloads (FTP Server, PKG Manager, Payload Manager, Elf Arsenal, ProsperoMgr, …), see `QUICK` in `public/index.html`.
+- **Quick send**: one-click buttons for popular payloads (FTP Server, PKG Manager, Payload Manager, Elf Arsenal, ProsperoMgr, …) appear alongside catalog search results.
 - **PROBE** sends `GET /__payloadsend_probe__`; elfldr answers with an `[elfldr.elf] Error ...` line, which shows it is listening.
 - Limitations: sends payloads by URL only; the PS5 must be able to reach the URL. Needs the ps5-payload-dev elfldr (raw-only loaders such as a 9020 bin loader don't speak HTTP).
+
+Add the direct URL to a custom repository's JSON catalog (not its GitHub project page). A catalog may be a bare JSON array or an object with a `payloads` array. Each payload needs `name`, `filename`, and a direct HTTP(S) `url`; the catalog host must allow cross-origin browser requests (CORS).
 
 ## Build and deploy
 

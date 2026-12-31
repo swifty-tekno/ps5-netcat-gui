@@ -85,7 +85,7 @@ main{max-width:1100px;margin:0 auto;padding:10px 20px 60px;display:grid;grid-tem
 
 .row{display:grid;grid-template-columns:1fr 130px;gap:12px;margin-top:18px}
 label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--mut);margin-bottom:7px}
-input[type=text],input[type=number]{width:100%;font-family:var(--mono);font-size:16px;color:var(--txt);background:rgba(0,0,0,.45);
+input[type=text],input[type=number],input[type=url]{width:100%;font-family:var(--mono);font-size:16px;color:var(--txt);background:rgba(0,0,0,.45);
   border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none;transition:.15s}
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(57,255,159,.15)}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -129,11 +129,67 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .fallback{display:none;margin-top:12px} .fallback.show{display:block}
 .fallback a{display:block;text-align:center;text-decoration:none}
 .quick{margin-top:22px}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.qgrid button{text-align:left;font-family:var(--mono);font-size:12px;line-height:1.35;color:var(--txt);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
-.qgrid button small{display:block;color:var(--mut);font-size:10px;margin-top:3px}
-.qgrid button:hover:not(:disabled){border-color:var(--acc);color:var(--acc);box-shadow:0 0 18px rgba(57,255,159,.15)}
-.qgrid button:disabled{opacity:.45;cursor:not-allowed}
+.catalog-card{grid-column:1/-1}
+.catalog-card .quick{margin-top:0}
+.catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.catalog-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.catalog-toolbar{margin-top:7px}
+.catalog-toolbar input,.catalog-form input{min-width:0}
+.catalog-form{margin-top:10px}
+.catalog-form[hidden]{display:none}
+.catalog-help{grid-column:1/-1;color:var(--mut);font:11px var(--mono)}
+.add-source{width:100%;margin-top:12px;padding:16px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--mut);cursor:pointer;font:600 14px var(--sans)}
+.add-source:hover{border-color:var(--acc3);color:var(--acc3)}
+.catalog-tabs{margin-top:0}
+.catalog-panel[hidden]{display:none}
+.repo-sources{display:grid;gap:8px;margin-top:10px}
+.repo-row{display:grid;grid-template-columns:34px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.repo-position,.repo-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--mut);font:700 13px var(--mono)}
+.repo-row.is-default .repo-position{background:rgba(255,77,109,.12);color:var(--err)}
+.repo-icon{font-size:17px}
+.repo-details{min-width:0}
+.repo-name{overflow:hidden;color:var(--txt);font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.repo-url{overflow:hidden;margin-top:3px;color:var(--mut);font:11px var(--mono);text-overflow:ellipsis;white-space:nowrap}
+.repo-actions{display:flex;align-items:center;gap:6px}
+.repo-default{border:1px solid rgba(255,77,109,.25);border-radius:999px;padding:6px 12px;color:var(--err);font:600 10px var(--mono);letter-spacing:.08em}
+.repo-action{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--txt);cursor:pointer;font:700 16px var(--mono)}
+.repo-action:hover:not(:disabled){border-color:var(--acc3);color:var(--acc3)}
+.repo-action.remove{color:var(--err)}
+.repo-action.remove:hover:not(:disabled){border-color:var(--err)}
+.repo-action:disabled{opacity:.35;cursor:not-allowed}
+.catalog-status{min-height:18px;margin-top:8px;color:var(--mut);font:11px var(--mono)}
+.catalog-status[data-state="error"]{color:var(--err)}
+.payload-groups{display:grid;gap:18px;margin-top:14px}
+.payload-source{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.payload-source>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.payload-source>summary::-webkit-details-marker{display:none}
+.payload-source>summary::after{content:'⌄';color:var(--mut);font:16px var(--mono)}
+.payload-source[open]>summary::after{content:'⌃'}
+.payload-source-name{font-size:14px;font-weight:700}
+.payload-source-count{color:var(--mut);font:10px var(--mono)}
+.payload-source-content{border-top:1px solid var(--line);padding:12px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.qgrid .catalog-empty{grid-column:1/-1;padding:12px;color:var(--mut);font:12px var(--mono)}
+.payload-card{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:128px;padding:14px;text-align:left;color:var(--txt);background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.15s}
+.payload-card:hover:not(:disabled){border-color:var(--acc3);background:rgba(0,212,255,.04)}
+.payload-card:disabled{opacity:.45;cursor:not-allowed}
+.payload-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,rgba(57,255,159,.14),rgba(124,92,255,.14));color:var(--acc);font:700 20px var(--mono)}
+.payload-content{display:grid;gap:5px;min-width:0}
+.payload-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.payload-name{font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.payload-version{flex:0 0 auto;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--txt);font:10px var(--mono)}
+.payload-filename{overflow-wrap:anywhere;color:var(--mut);font:10px var(--mono)}
+.payload-description{color:var(--mut);font:12px/1.4 var(--sans)}
+.payload-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.payload-tag{padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--mut);font:9px var(--mono)}
+.payload-stars{color:#ffd166}
+@media(max-width:600px){
+  .catalog-form{grid-template-columns:1fr 1fr}
+  .catalog-form input{grid-column:1/-1}
+  .repo-row{grid-template-columns:30px 30px minmax(0,1fr);gap:8px}
+  .repo-position,.repo-icon{width:30px;height:30px}
+  .repo-actions,.repo-default{grid-column:3;justify-self:end}
+}
 </style>
 </head>
 <body>
@@ -179,11 +235,6 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
       <div class="stat"><b id="sCount">0</b><small>SENT OK</small></div>
     </div>
 
-    <div class="quick">
-      <label>QUICK SEND (one click, straight from their release pages)</label>
-      <div class="qgrid" id="qgrid"></div>
-    </div>
-
     <div class="note">
       <b>How it works:</b> the elfldr (port 9021) also understands <code>GET /?uri=&lt;url&gt;</code>, so the PS5 downloads the payload itself.
       The payload URL goes to the console as-is, and the PS5 downloads it directly.
@@ -196,10 +247,38 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
     <div class="ct"><span>CONSOLE</span><div class="dots"><i></i><i></i><i></i></div></div>
     <div class="term" id="term"></div>
   </section>
+
+  <section class="card catalog-card">
+    <div class="ct"><span>PAYLOAD CATALOG</span><span>SEARCH &amp; SEND</span></div>
+    <div class="tabs catalog-tabs" role="tablist" aria-label="Payload catalog">
+      <button class="on" id="payloadsTab" type="button" role="tab" aria-selected="true" aria-controls="payloadsPanel">PAYLOADS</button>
+      <button id="repositoriesTab" type="button" role="tab" aria-selected="false" aria-controls="repositoriesPanel">REPOSITORIES</button>
+    </div>
+    <div class="catalog-status" id="repoStatus" aria-live="polite"></div>
+    <section class="catalog-panel" id="payloadsPanel" role="tabpanel" aria-labelledby="payloadsTab">
+      <label for="payloadSearch">SEARCH PAYLOADS</label>
+      <div class="catalog-toolbar">
+        <input type="text" id="payloadSearch" placeholder="Name, version, category, or author" autocomplete="off">
+        <button class="btn sec" id="refreshRepos" type="button">REFRESH</button>
+      </div>
+      <div class="payload-groups" id="payloadGroups"></div>
+    </section>
+    <section class="catalog-panel" id="repositoriesPanel" role="tabpanel" aria-labelledby="repositoriesTab" hidden>
+      <div class="repo-sources" id="repoSources" aria-label="Payload repositories"></div>
+      <button class="add-source" id="addRepoToggle" type="button">＋ Add Source</button>
+      <form class="catalog-form" id="repoForm" hidden>
+        <p class="catalog-help">Enter the direct JSON catalog URL; its host must allow CORS.</p>
+        <input type="url" id="repoUrl" placeholder="https://example.com/payloads.json" autocomplete="url">
+        <button class="btn sec" id="addRepoButton" type="submit">ADD</button>
+        <button class="btn sec" id="cancelRepoButton" type="button">CANCEL</button>
+      </form>
+    </section>
+  </section>
 </main>
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
-<script>
+<script type="module">
+import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -210,7 +289,7 @@ function log(msg,cls='m'){const t=new Date().toLocaleTimeString();term.innerHTML
 function out(txt){term.innerHTML+=`<span class="o">${txt.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')}</span>`;term.scrollTop=term.scrollHeight}
 const target=()=>({ip:$('ip').value.trim(),port:+$('port').value});
 const valid=()=>/^https?:\/\/\S+$/i.test($('purl').value.trim())&&target().ip&&target().port>0&&target().port<65536;
-const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#qgrid button').forEach(b=>b.disabled=!!ctl);Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
+const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#payloadGroups button').forEach(b=>b.disabled=!!ctl);Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
 const hostPart=ip=>ip.includes(':')&&!ip.startsWith('[')?`[${ip}]`:ip;
 const ps5url=(ip,port,path)=>`http://${hostPart(ip)}:${port}${path}`;
 
@@ -244,11 +323,345 @@ const QUICK=[
   ['Elf Arsenal','v1.6.0','https://git.etawen.dev/soniciso/sonicloader/releases/download/v1.6.0-elf-arsenal-rebrand/sonic-loader.elf'],
   ['ProsperoMgr','v1.2','https://github.com/notmaj0r/ProsperoMgr/releases/download/v1.2/ProsperoMgr.elf'],
 ];
-QUICK.forEach(([name,ver,url])=>{const b=document.createElement('button');b.title=url;
-  b.innerHTML=`${name}<small>${ver} · ${url.split('/').pop()}</small>`;
-  b.onclick=()=>{const {ip,port}=target();if(!ip||!(port>0&&port<65536))return log('enter the PS5 IP and port first','w');
-    log(`quick send: ${name} ${ver}`,'p');send({url,label:name})};
-  $('qgrid').appendChild(b)});
+const QUICK_PAYLOADS=QUICK.map(([name,version,url])=>({
+  name,version,url,filename:url.split('/').pop(),source_name:'Quick send',description:''
+}));
+const REPOSITORY_STORAGE_KEY='payloadRepositories';
+const MAX_CATALOG_BYTES=16*1024*1024;
+const MAX_VISIBLE_PAYLOADS=100;
+
+function readSavedRepositories(){
+  try{
+    const raw=localStorage.getItem(REPOSITORY_STORAGE_KEY);
+    if(!raw)return {repositories:[],error:''};
+    const saved=JSON.parse(raw);
+    if(!Array.isArray(saved))throw new Error('Saved repository list is not an array.');
+    const seen=new Set(DEFAULT_REPOSITORIES.map(source=>source.url)), repositories=[];
+    let skipped=0;
+    for(const source of saved){
+      if(!source||typeof source.url!=='string'){skipped++;continue}
+      try{
+        const url=normalizeRepositoryUrl(source.url);
+        if(seen.has(url)){skipped++;continue}
+        seen.add(url);
+        repositories.push({url,name:typeof source.name==='string'&&source.name.trim()?source.name.trim():new URL(url).hostname});
+      }catch{skipped++}
+    }
+    return {repositories,error:skipped?`${skipped} invalid or duplicate saved repository entr${skipped===1?'y':'ies'} ignored.`:''};
+  }catch(error){
+    console.error('Could not read saved payload repositories:',error);
+    return {repositories:[],error:'Saved repositories could not be read; using the official repository.'};
+  }
+}
+
+const savedRepositories=readSavedRepositories();
+let repositories=[...DEFAULT_REPOSITORIES.map(source=>({...source})),...savedRepositories.repositories];
+const defaultRepositoryUrls=new Set(DEFAULT_REPOSITORIES.map(source=>source.url));
+let repositoryCatalogs=new Map();
+let repositoryErrors=new Map();
+let repositoryRequest=0;
+let repositoryConfigWarning=savedRepositories.error;
+
+function setRepositoryStatus(message,state=''){
+  $('repoStatus').textContent=message;
+  $('repoStatus').dataset.state=state;
+}
+
+function invalidateRepositoryRequest(){
+  repositoryRequest++;
+  $('refreshRepos').disabled=false;
+}
+
+function saveRepositories(){
+  try{
+    localStorage.setItem(REPOSITORY_STORAGE_KEY,JSON.stringify(
+      repositories.filter(source=>!defaultRepositoryUrls.has(source.url))
+    ));
+    repositoryConfigWarning='';
+    return true;
+  }catch(error){
+    console.error('Could not save payload repositories:',error);
+    setRepositoryStatus('Could not save repositories in this browser. Check its storage settings.','error');
+    return false;
+  }
+}
+
+async function readCatalogJson(response){
+  const length=Number(response.headers.get('content-length'));
+  if(Number.isFinite(length)&&length>MAX_CATALOG_BYTES)throw new Error('Catalog is larger than 16 MiB.');
+  if(!response.body||typeof response.body.getReader!=='function'){
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength>MAX_CATALOG_BYTES)throw new Error('Catalog is larger than 16 MiB.');
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  const reader=response.body.getReader(),chunks=[];
+  let total=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>MAX_CATALOG_BYTES){
+      await reader.cancel().catch(error=>console.warn('Could not cancel oversized catalog response:',error));
+      throw new Error('Catalog is larger than 16 MiB.');
+    }
+    chunks.push(value);
+  }
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function fetchRepository(source){
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(source.url,{signal:controller.signal,cache:'no-store'});
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    const data=await readCatalogJson(response);
+    return parseRepositoryCatalog(data,source.url);
+  }catch(error){
+    if(error.name==='AbortError')throw new Error('Request timed out after 15 seconds.');
+    if(error instanceof TypeError)throw new Error(`Network or CORS error: ${error.message}`);
+    throw error;
+  }finally{clearTimeout(timeout)}
+}
+
+function moveRepository(url,direction){
+  const firstCustomIndex=DEFAULT_REPOSITORIES.length;
+  const index=repositories.findIndex(source=>source.url===url),nextIndex=index+direction;
+  if(index<firstCustomIndex||nextIndex<firstCustomIndex||nextIndex>=repositories.length)return;
+  const previousRepositories=repositories;
+  repositories=[...repositories];
+  [repositories[index],repositories[nextIndex]]=[repositories[nextIndex],repositories[index]];
+  if(!saveRepositories()){repositories=previousRepositories;return}
+  invalidateRepositoryRequest();
+  renderRepositories();renderPayloads();setRepositoryStatus('Repository order saved.');
+}
+
+function renderRepositories(){
+  const container=$('repoSources');
+  container.textContent='';
+  repositories.forEach((source,index)=>{
+    const row=document.createElement('div'),position=document.createElement('span');
+    const icon=document.createElement('span'),details=document.createElement('div');
+    const name=document.createElement('div'),url=document.createElement('div');
+    const catalog=repositoryCatalogs.get(source.url),error=repositoryErrors.get(source.url);
+    const isDefault=defaultRepositoryUrls.has(source.url);
+    row.className=`repo-row${isDefault?' is-default':''}`;
+    row.title=error?`${source.url}\n${error}`:source.url;
+    position.className='repo-position';position.textContent=String(index+1);
+    icon.className='repo-icon';icon.setAttribute('aria-hidden','true');icon.textContent=isDefault?'🔒':'◎';
+    details.className='repo-details';
+    name.className='repo-name';name.textContent=source.name;
+    url.className='repo-url';url.textContent=source.url;
+    details.append(name,url);
+    row.append(position,icon,details);
+    const actions=document.createElement('div');
+    actions.className=isDefault?'repo-default':'repo-actions';
+    if(isDefault){
+      actions.textContent='DEFAULT';
+    }else{
+      const moveUp=document.createElement('button');
+      moveUp.className='repo-action';moveUp.type='button';moveUp.textContent='↑';
+      moveUp.title=`Move ${source.name} up`;moveUp.setAttribute('aria-label',moveUp.title);
+      moveUp.disabled=index===DEFAULT_REPOSITORIES.length;
+      moveUp.onclick=()=>moveRepository(source.url,-1);
+      const moveDown=document.createElement('button');
+      moveDown.className='repo-action';moveDown.type='button';moveDown.textContent='↓';
+      moveDown.title=`Move ${source.name} down`;moveDown.setAttribute('aria-label',moveDown.title);
+      moveDown.disabled=index===repositories.length-1;
+      moveDown.onclick=()=>moveRepository(source.url,1);
+      const remove=document.createElement('button');
+      remove.className='repo-action remove';remove.type='button';remove.textContent='×';
+      remove.title=`Remove ${source.name}`;remove.setAttribute('aria-label',remove.title);
+      remove.onclick=()=>{
+        const previousRepositories=repositories;
+        repositories=repositories.filter(item=>item.url!==source.url);
+        if(!saveRepositories()){repositories=previousRepositories;return}
+        invalidateRepositoryRequest();
+        repositoryCatalogs.delete(source.url);repositoryErrors.delete(source.url);
+        renderRepositories();renderPayloads();setRepositoryStatus('Repository removed.');
+      };
+      actions.append(moveUp,moveDown,remove);
+    }
+    row.append(actions);
+    container.append(row);
+  });
+}
+
+function renderPayloads(){
+  const container=$('payloadGroups'),query=$('payloadSearch').value;
+  const groups=[{name:'Quick send',isQuick:true,payloads:QUICK_PAYLOADS}];
+  repositories.forEach(source=>{
+    const catalog=repositoryCatalogs.get(source.url);
+    if(catalog)groups.push({name:source.name,isQuick:false,payloads:catalog.payloads});
+  });
+  const matches=groups.map(group=>{
+    const seen=new Set();
+    const payloads=group.payloads.map(payload=>({...payload,source_name:group.name}));
+    return {
+      name:group.name,
+      payloads:searchPayloads(payloads,query).filter(payload=>{
+        if(seen.has(payload.url))return false;
+        seen.add(payload.url);return true;
+      }),
+    };
+  }).filter(group=>group.payloads.length);
+  container.textContent='';
+  if(!matches.length){
+    const empty=document.createElement('div');
+    empty.className='catalog-empty';
+    empty.textContent=query.trim()?'No matching payloads.':'No payloads are available.';
+    container.append(empty);
+    return;
+  }
+  matches.forEach(group=>{
+    const section=document.createElement('details'),heading=document.createElement('summary');
+    const title=document.createElement('span'),count=document.createElement('span');
+    const content=document.createElement('div'),grid=document.createElement('div');
+    section.className='payload-source';section.open=true;
+    heading.className='payload-source-heading';
+    title.className='payload-source-name';title.textContent=group.name;
+    count.className='payload-source-count';count.textContent=`${group.payloads.length} payloads`;
+    heading.append(title,count);
+    content.className='payload-source-content';
+    grid.className='qgrid';
+    group.payloads.slice(0,MAX_VISIBLE_PAYLOADS).forEach(payload=>{
+      const button=document.createElement('button'),icon=document.createElement('span');
+      const details=document.createElement('span'),titleRow=document.createElement('span');
+      const name=document.createElement('span'),filename=document.createElement('span');
+      button.className='payload-card';button.type='button';
+      button.title=`Send ${payload.name}\n${payload.url}`;
+      icon.className='payload-icon';icon.setAttribute('aria-hidden','true');
+      icon.textContent=(payload.name.trim()[0]||'?').toUpperCase();
+      details.className='payload-content';
+      titleRow.className='payload-title-row';
+      name.className='payload-name';name.textContent=payload.name;
+      titleRow.append(name);
+      if(payload.version){
+        const version=document.createElement('span');
+        version.className='payload-version';version.textContent=payload.version;
+        titleRow.append(version);
+      }
+      filename.className='payload-filename';filename.textContent=payload.filename;
+      details.append(titleRow,filename);
+      if(payload.description||!group.isQuick){
+        const description=document.createElement('span');
+        description.className='payload-description';
+        description.textContent=payload.description||'No description available.';
+        details.append(description);
+      }
+      const metadata=document.createElement('span');
+      metadata.className='payload-meta';
+      for(const value of [payload.category,payload.author]){
+        if(!value)continue;
+        const tag=document.createElement('span');
+        tag.className='payload-tag';tag.textContent=value;
+        metadata.append(tag);
+      }
+      if(Number.isFinite(payload.stars)&&payload.stars>0){
+        const stars=document.createElement('span');
+        stars.className='payload-tag payload-stars';stars.textContent=`★ ${payload.stars}`;
+        metadata.append(stars);
+      }
+      if(metadata.childNodes.length)details.append(metadata);
+      button.append(icon,details);
+      button.onclick=()=>{
+        const {ip,port}=target();
+        if(!ip||!(port>0&&port<65536))return log('enter the PS5 IP and port first','w');
+        if(group.isQuick){
+          log(`quick send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
+          send({url:payload.url,label:payload.name});
+        }else{
+          $('purl').value=payload.url;refresh();
+          log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
+          send();
+        }
+      };
+      grid.append(button);
+    });
+    if(group.payloads.length>MAX_VISIBLE_PAYLOADS){
+      const note=document.createElement('div');
+      note.className='catalog-empty';
+      note.textContent=`Showing ${MAX_VISIBLE_PAYLOADS} of ${group.payloads.length} results; refine your search.`;
+      grid.append(note);
+    }
+    content.append(grid);
+    section.append(heading,content);
+    container.append(section);
+  });
+}
+
+async function refreshRepositories(){
+  const request=++repositoryRequest,sources=[...repositories],nextCatalogs=new Map(),errors=new Map();
+  $('refreshRepos').disabled=true;
+  setRepositoryStatus(`Loading ${sources.length} repositories...`);
+  await Promise.all(sources.map(async source=>{
+    try{nextCatalogs.set(source.url,await fetchRepository(source))}
+    catch(error){
+      console.error(`Could not load repository ${source.url}:`,error);
+      errors.set(source.url,error.message||'Unknown repository error.');
+      const previous=repositoryCatalogs.get(source.url);
+      if(previous)nextCatalogs.set(source.url,previous);
+    }
+  }));
+  if(request!==repositoryRequest)return;
+  repositoryCatalogs=nextCatalogs;repositoryErrors=errors;
+  renderRepositories();renderPayloads();
+  const loaded=[...repositoryCatalogs.values()].reduce((count,catalog)=>count+catalog.payloads.length,0);
+  const errorSummary=[...errors].map(([url,message])=>`${new URL(url).hostname}: ${message}`).join(' ');
+  setRepositoryStatus(
+    `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${sources.length-errors.size} of ${sources.length} repositories.${errorSummary?` ${errorSummary}`:''}`,
+    errors.size||repositoryConfigWarning?'error':''
+  );
+  $('refreshRepos').disabled=false;
+}
+
+$('payloadSearch').oninput=renderPayloads;
+$('refreshRepos').onclick=refreshRepositories;
+$('payloadsTab').onclick=()=>selectCatalogTab('payloads');
+$('repositoriesTab').onclick=()=>selectCatalogTab('repositories');
+function selectCatalogTab(tab){
+  const showPayloads=tab==='payloads';
+  $('payloadsTab').classList.toggle('on',showPayloads);
+  $('payloadsTab').setAttribute('aria-selected',String(showPayloads));
+  $('repositoriesTab').classList.toggle('on',!showPayloads);
+  $('repositoriesTab').setAttribute('aria-selected',String(!showPayloads));
+  $('payloadsPanel').hidden=!showPayloads;
+  $('repositoriesPanel').hidden=showPayloads;
+}
+$('addRepoToggle').onclick=()=>{$('repoForm').hidden=false;$('addRepoToggle').hidden=true;$('repoUrl').focus()};
+$('cancelRepoButton').onclick=()=>{$('repoForm').hidden=true;$('repoUrl').value='';$('addRepoToggle').hidden=false;setRepositoryStatus('')};
+$('repoForm').onsubmit=async event=>{
+  event.preventDefault();
+  const button=$('addRepoButton');
+  button.disabled=true;
+  $('cancelRepoButton').disabled=true;
+  try{
+    const url=normalizeRepositoryUrl($('repoUrl').value.trim());
+    if(repositories.some(source=>source.url===url))throw new Error('That repository is already added.');
+    setRepositoryStatus(`Checking ${new URL(url).hostname}...`);
+    const catalog=await fetchRepository({url});
+    const source={url,name:catalog.name};
+    const previousRepositories=repositories;
+    repositories=[...repositories,source];
+    if(!saveRepositories()){repositories=previousRepositories;return}
+    invalidateRepositoryRequest();
+    repositoryCatalogs=new Map(repositoryCatalogs);repositoryCatalogs.set(url,catalog);
+    repositoryErrors.delete(url);
+    $('repoForm').reset();$('repoForm').hidden=true;$('addRepoToggle').hidden=false;
+    renderRepositories();renderPayloads();
+    setRepositoryStatus(`Added ${catalog.name} (${catalog.payloads.length} payloads).`);
+  }catch(error){
+    console.error('Could not add payload repository:',error);
+    setRepositoryStatus(`Could not add repository: ${error.message||'Unknown error.'}`,'error');
+  }finally{button.disabled=false;$('cancelRepoButton').disabled=false}
+};
+
+renderRepositories();
+renderPayloads();
+if(savedRepositories.error)setRepositoryStatus(savedRepositories.error,'error');
+refreshRepositories();
 
 $('stop').onclick=()=>{if(ctl){ctl.abort();log('detached from payload output','w')}};
 
