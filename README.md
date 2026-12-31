@@ -2,8 +2,6 @@
 
 Live at **https://swifty-tekno.github.io/ps5-netcat-gui/**
 
-![PAYLOAD//SEND](og/og.jpg)
-
 No relay and nothing to install. The page talks straight to the
 [ps5-payload-dev elfldr](https://github.com/ps5-payload-dev/elfldr), which besides raw ELF over TCP also accepts
 `GET http://<ps5>:9021/?uri=<url>[&args=..][&pipe=0]` and **downloads the payload itself**. With the default `pipe=1`,
@@ -27,4 +25,8 @@ Push to `main` to build and deploy with the GitHub Actions workflow. In the repo
 
 To build the static site locally, run `sh ./build.sh` on Unix-like systems or `powershell -ExecutionPolicy Bypass -File .\build.ps1` on Windows; the output is written to `dist/`.
 
-The social preview image is `og/og.html`, rendered to `og/og.jpg`/`og.png` (1200×630) with `node og/shot.mjs <abs path to og.html> <out>` (needs playwright-core and Chromium).
+## Credits
+
+- [itsPLK's PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) for the original payload catalog.
+- [Corgan2222's Payload Manager NG](https://github.com/corgan2222/ps5-payload-manager) and [PS5 Payloads (NG) repository](https://github.com/corgan2222/PS5-Repository-List).
+- [heydemoura's ps5-netcat-gui](https://github.com/heydemoura/ps5-netcat-gui), the original sender project this fork builds on.
