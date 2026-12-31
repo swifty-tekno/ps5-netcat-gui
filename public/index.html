@@ -131,7 +131,8 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .repo-details{min-width:0}
 .repo-name{overflow:hidden;color:var(--txt);font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .repo-url{overflow:hidden;margin-top:3px;color:var(--mut);font:11px var(--mono);text-overflow:ellipsis;white-space:nowrap}
-.repo-actions{display:flex;align-items:center;gap:6px}
+.repo-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.repo-action.visibility{width:auto;padding:0 9px;font-size:10px;letter-spacing:.04em}
 .repo-default{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--err);font:600 10px var(--mono);letter-spacing:.08em}
 .repo-action{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--subtle);color:var(--txt);cursor:pointer;font:700 16px var(--mono)}
 .repo-action:hover:not(:disabled){border-color:var(--acc3);color:var(--acc3)}
@@ -140,6 +141,9 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .repo-action:disabled{opacity:.35;cursor:not-allowed}
 .catalog-status{min-height:18px;margin-top:8px;color:var(--mut);font:11px var(--mono)}
 .catalog-status[data-state="error"]{color:var(--err)}
+.hidden-sources{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 14px;color:var(--mut);font:11px var(--mono)}
+.hidden-sources button{padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--subtle);color:var(--txt);cursor:pointer;font:inherit}
+.hidden-sources button:hover{border-color:var(--acc3);color:var(--acc3)}
 .payload-groups{display:grid;gap:18px;margin-top:14px}
 .payload-source{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .payload-source>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
@@ -169,7 +173,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
   .catalog-form input{grid-column:1/-1}
   .repo-row{grid-template-columns:30px 30px minmax(0,1fr);gap:8px}
   .repo-position,.repo-icon{width:30px;height:30px}
-  .repo-actions,.repo-default{grid-column:3;justify-self:end}
+  .repo-actions{grid-column:3;justify-self:end}
 }
 </style>
 </head>
@@ -236,6 +240,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
     </div>
     <div class="catalog-status" id="repoStatus" aria-live="polite"></div>
     <section class="catalog-panel" id="payloadsPanel" role="tabpanel" aria-labelledby="payloadsTab">
+      <div class="hidden-sources" id="hiddenSources" aria-live="polite"></div>
       <label for="payloadSearch">SEARCH PAYLOADS</label>
       <div class="catalog-toolbar">
         <input type="text" id="payloadSearch" placeholder="Name, version, category, or author" autocomplete="off">
@@ -258,7 +263,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
 <script type="module">
-import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
+import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseLatestReleaseCatalog, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -320,7 +325,10 @@ $('probe').onclick=async()=>{
 };
 
 const REPOSITORY_STORAGE_KEY='payloadRepositories';
+const HIDDEN_REPOSITORY_STORAGE_KEY='hiddenPayloadRepositories';
+const REPOSITORY_CACHE_STORAGE_KEY='payloadRepositoryCatalogCache';
 const MAX_CATALOG_BYTES=16*1024*1024;
+const REPOSITORY_CACHE_MAX_AGE=3*60*60*1000;
 const MAX_VISIBLE_PAYLOADS=100;
 
 function readSavedRepositories(){
@@ -347,13 +355,70 @@ function readSavedRepositories(){
   }
 }
 
+function readHiddenRepositories(){
+  try{
+    const raw=localStorage.getItem(HIDDEN_REPOSITORY_STORAGE_KEY);
+    if(!raw)return {urls:new Set(),error:''};
+    const saved=JSON.parse(raw);
+    if(!Array.isArray(saved))throw new Error('Saved hidden-source list is not an array.');
+    const urls=new Set();
+    let skipped=0;
+    for(const value of saved){
+      try{
+        if(typeof value!=='string')throw new Error('Invalid source URL.');
+        urls.add(normalizeRepositoryUrl(value));
+      }catch{skipped++}
+    }
+    return {urls,error:skipped?`${skipped} invalid saved hidden source${skipped===1?'':'s'} ignored.`:''};
+  }catch(error){
+    console.error('Could not read hidden payload repositories:',error);
+    return {urls:new Set(),error:'Hidden sources could not be read; all repositories are visible.'};
+  }
+}
+
+function readSavedRepositoryCatalogCache(){
+  const catalogs=new Map(),timestamps=new Map();
+  try{
+    const raw=localStorage.getItem(REPOSITORY_CACHE_STORAGE_KEY);
+    if(!raw)return {catalogs,timestamps,error:''};
+    const records=JSON.parse(raw);
+    if(!Array.isArray(records))throw new Error('Saved catalog cache is not an array.');
+    let skipped=0;
+    records.forEach(record=>{
+      try{
+        if(!record||typeof record.url!=='string'||!Number.isFinite(record.fetchedAt)
+          ||Date.now()-record.fetchedAt<0) return;
+        const source=repositories.find(item=>item.url===normalizeRepositoryUrl(record.url));
+        if(!source||!record.catalog||!Array.isArray(record.catalog.payloads))return;
+        const catalog=parseRepositoryCatalog({name:source.name,payloads:record.catalog.payloads},source.url);
+        catalogs.set(source.url,catalog);timestamps.set(source.url,record.fetchedAt);
+      }catch(error){
+        skipped++;
+        console.warn('Ignoring invalid cached payload catalog:',error);
+      }
+    });
+    return {catalogs,timestamps,error:skipped?'Some invalid cached payload catalogs were ignored.':''};
+  }catch(error){
+    console.error('Could not read cached payload catalogs:',error);
+    return {catalogs,timestamps,error:'Cached payload catalogs could not be read; sources will refresh.'};
+  }
+}
+
 const savedRepositories=readSavedRepositories();
+const savedHiddenRepositories=readHiddenRepositories();
 let repositories=[...DEFAULT_REPOSITORIES.map(source=>({...source})),...savedRepositories.repositories];
 const defaultRepositoryUrls=new Set(DEFAULT_REPOSITORIES.map(source=>source.url));
-let repositoryCatalogs=new Map();
+const hiddenRepositoryUrls=savedHiddenRepositories.urls;
+const savedCatalogCache=readSavedRepositoryCatalogCache();
+let repositoryCatalogs=savedCatalogCache.catalogs;
+let repositoryCacheTimestamps=savedCatalogCache.timestamps;
 let repositoryErrors=new Map();
 let repositoryRequest=0;
-let repositoryConfigWarning=savedRepositories.error;
+let repositoryConfigWarning=[
+  savedRepositories.error,
+  savedHiddenRepositories.error,
+  savedCatalogCache.error,
+].filter(Boolean).join(' ');
 
 function setRepositoryStatus(message,state=''){
   $('repoStatus').textContent=message;
@@ -377,6 +442,47 @@ function saveRepositories(){
     setRepositoryStatus('Could not save repositories in this browser. Check its storage settings.','error');
     return false;
   }
+}
+
+function saveHiddenRepositories(){
+  try{
+    localStorage.setItem(HIDDEN_REPOSITORY_STORAGE_KEY,JSON.stringify([...hiddenRepositoryUrls]));
+    return true;
+  }catch(error){
+    console.error('Could not save hidden payload repositories:',error);
+    setRepositoryStatus('Could not save hidden sources in this browser. Check its storage settings.','error');
+    return false;
+  }
+}
+
+function saveRepositoryCatalogCache(){
+  try{
+    const records=[...repositoryCatalogs].map(([url,catalog])=>({
+      url,
+      fetchedAt:repositoryCacheTimestamps.get(url)||Date.now(),
+      catalog,
+    }));
+    localStorage.setItem(REPOSITORY_CACHE_STORAGE_KEY,JSON.stringify(records));
+    return true;
+  }catch(error){
+    console.error('Could not cache payload repositories:',error);
+    return false;
+  }
+}
+
+function setRepositoryHidden(url,hidden){
+  const wasHidden=hiddenRepositoryUrls.has(url);
+  if(wasHidden===hidden)return;
+  if(hidden)hiddenRepositoryUrls.add(url);
+  else hiddenRepositoryUrls.delete(url);
+  if(!saveHiddenRepositories()){
+    if(wasHidden)hiddenRepositoryUrls.add(url);
+    else hiddenRepositoryUrls.delete(url);
+    return;
+  }
+  renderRepositories();renderHiddenSources();renderPayloads();
+  const source=repositories.find(item=>item.url===url);
+  setRepositoryStatus(`${source?source.name:'Repository'} ${hidden?'hidden from':'shown in'} search.`);
 }
 
 async function readCatalogJson(response){
@@ -408,9 +514,10 @@ async function readCatalogJson(response){
 async function fetchRepository(source){
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
   try{
-    const response=await fetch(source.url,{signal:controller.signal,cache:'no-store'});
+    const response=await fetch(source.apiUrl||source.url,{signal:controller.signal,cache:'no-store'});
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     const data=await readCatalogJson(response);
+    if(source.type==='github-release')return parseLatestReleaseCatalog(data,source);
     return parseRepositoryCatalog(data,source.url);
   }catch(error){
     if(error.name==='AbortError')throw new Error('Request timed out after 15 seconds.');
@@ -450,10 +557,21 @@ function renderRepositories(){
     details.append(name,url);
     row.append(position,icon,details);
     const actions=document.createElement('div');
-    actions.className=isDefault?'repo-default':'repo-actions';
+    actions.className='repo-actions';
     if(isDefault){
-      actions.textContent='DEFAULT';
-    }else{
+      const badge=document.createElement('span');
+      badge.className='repo-default';badge.textContent='DEFAULT';
+      actions.append(badge);
+    }
+    const hidden=hiddenRepositoryUrls.has(source.url);
+    const visibility=document.createElement('button');
+    visibility.className='repo-action visibility';visibility.type='button';
+    visibility.textContent=hidden?'SHOW':'HIDE';
+    visibility.title=hidden?`Show ${source.name} in search`:`Hide ${source.name} from search`;
+    visibility.setAttribute('aria-label',visibility.title);
+    visibility.onclick=()=>setRepositoryHidden(source.url,!hidden);
+    actions.append(visibility);
+    if(!isDefault){
       const moveUp=document.createElement('button');
       moveUp.className='repo-action';moveUp.type='button';moveUp.textContent='↑';
       moveUp.title=`Move ${source.name} up`;moveUp.setAttribute('aria-label',moveUp.title);
@@ -472,13 +590,41 @@ function renderRepositories(){
         repositories=repositories.filter(item=>item.url!==source.url);
         if(!saveRepositories()){repositories=previousRepositories;return}
         invalidateRepositoryRequest();
+        const wasHidden=hiddenRepositoryUrls.delete(source.url);
+        const hiddenSaveFailed=wasHidden&&!saveHiddenRepositories();
+        if(hiddenSaveFailed)hiddenRepositoryUrls.add(source.url);
         repositoryCatalogs.delete(source.url);repositoryErrors.delete(source.url);
-        renderRepositories();renderPayloads();setRepositoryStatus('Repository removed.');
+        repositoryCacheTimestamps.delete(source.url);
+        const cacheSaveFailed=!saveRepositoryCatalogCache();
+        renderRepositories();renderPayloads();
+        setRepositoryStatus(`Repository removed.${hiddenSaveFailed?' Its hidden setting could not be removed from browser storage.':''}${cacheSaveFailed?' Its cached catalog could not be removed from browser storage.':''}`,hiddenSaveFailed||cacheSaveFailed?'error':'');
       };
       actions.append(moveUp,moveDown,remove);
     }
     row.append(actions);
     container.append(row);
+  });
+  renderHiddenSources();
+}
+
+function renderHiddenSources(){
+  const container=$('hiddenSources');
+  container.textContent='';
+  const label=document.createElement('span'),hidden=repositories.filter(source=>hiddenRepositoryUrls.has(source.url));
+  label.className='hidden-source-label';label.textContent='Hidden from search:';
+  container.append(label);
+  if(!hidden.length){
+    const none=document.createElement('span');
+    none.textContent='None';
+    container.append(none);
+    return;
+  }
+  hidden.forEach(source=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=`${source.name} ×`;
+    button.title=`Show ${source.name} in search`;
+    button.onclick=()=>setRepositoryHidden(source.url,false);
+    container.append(button);
   });
 }
 
@@ -487,7 +633,7 @@ function renderPayloads(){
   const groups=[];
   repositories.forEach(source=>{
     const catalog=repositoryCatalogs.get(source.url);
-    if(catalog)groups.push({name:source.name,payloads:catalog.payloads});
+    if(catalog&&!hiddenRepositoryUrls.has(source.url))groups.push({name:source.name,payloads:catalog.payloads});
   });
   const matches=groups.map(group=>{
     const seen=new Set();
@@ -580,33 +726,61 @@ function renderPayloads(){
   });
 }
 
-async function refreshRepositories(){
-  const request=++repositoryRequest,sources=[...repositories],nextCatalogs=new Map(),errors=new Map();
+async function refreshRepositories(force=false,retryFailures=false){
+  const request=++repositoryRequest,sources=[...repositories],errors=new Map();
+  const nextCatalogs=force?new Map():new Map(repositoryCatalogs);
+  const nextTimestamps=force?new Map():new Map(repositoryCacheTimestamps);
+  const now=Date.now();
+  const pending=sources.filter(source=>retryFailures
+    ?repositoryErrors.has(source.url)
+    :force||!nextTimestamps.has(source.url)
+      ||now-nextTimestamps.get(source.url)>=REPOSITORY_CACHE_MAX_AGE);
   $('refreshRepos').disabled=true;
-  setRepositoryStatus(`Loading ${sources.length} repositories...`);
-  await Promise.all(sources.map(async source=>{
+  if(!pending.length){
+    const loaded=[...nextCatalogs.values()].reduce((count,catalog)=>count+catalog.payloads.length,0);
+    setRepositoryStatus(
+      `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${nextCatalogs.size} repositories (cached). Press REFRESH to check for updates.`,
+      repositoryConfigWarning?'error':''
+    );
+    $('refreshRepos').disabled=false;
+    return;
+  }
+  setRepositoryStatus(`Refreshing ${pending.length} repositories...`);
+  await Promise.all(pending.map(async source=>{
     try{nextCatalogs.set(source.url,await fetchRepository(source))}
     catch(error){
       console.error(`Could not load repository ${source.url}:`,error);
       errors.set(source.url,error.message||'Unknown repository error.');
       const previous=repositoryCatalogs.get(source.url);
-      if(previous)nextCatalogs.set(source.url,previous);
+      if(previous){
+        nextCatalogs.set(source.url,previous);
+        if(repositoryCacheTimestamps.has(source.url)){
+          nextTimestamps.set(source.url,repositoryCacheTimestamps.get(source.url));
+        }
+      }
     }
+    if(!errors.has(source.url))nextTimestamps.set(source.url,Date.now());
   }));
   if(request!==repositoryRequest)return;
-  repositoryCatalogs=nextCatalogs;repositoryErrors=errors;
+  repositoryCatalogs=nextCatalogs;repositoryCacheTimestamps=nextTimestamps;repositoryErrors=errors;
   renderRepositories();renderPayloads();
   const loaded=[...repositoryCatalogs.values()].reduce((count,catalog)=>count+catalog.payloads.length,0);
   const errorSummary=[...errors].map(([url,message])=>`${new URL(url).hostname}: ${message}`).join(' ');
+  const cacheSaved=saveRepositoryCatalogCache();
   setRepositoryStatus(
-    `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${sources.length-errors.size} of ${sources.length} repositories.${errorSummary?` ${errorSummary}`:''}`,
-    errors.size||repositoryConfigWarning?'error':''
+    `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${sources.length-errors.size} of ${sources.length} repositories.${errorSummary?` ${errorSummary}`:''}${cacheSaved?'':' Could not cache catalogs in this browser.'}`,
+    errors.size||repositoryConfigWarning||!cacheSaved?'error':''
   );
   $('refreshRepos').disabled=false;
 }
 
 $('payloadSearch').oninput=renderPayloads;
-$('refreshRepos').onclick=refreshRepositories;
+$('refreshRepos').onclick=()=>refreshRepositories(true);
+setInterval(()=>{
+  if(repositoryErrors.size&&!$('refreshRepos').disabled&&document.visibilityState==='visible'){
+    refreshRepositories(false,true);
+  }
+},60*1000);
 $('payloadsTab').onclick=()=>selectCatalogTab('payloads');
 $('repositoriesTab').onclick=()=>selectCatalogTab('repositories');
 function selectCatalogTab(tab){
@@ -636,10 +810,12 @@ $('repoForm').onsubmit=async event=>{
     if(!saveRepositories()){repositories=previousRepositories;return}
     invalidateRepositoryRequest();
     repositoryCatalogs=new Map(repositoryCatalogs);repositoryCatalogs.set(url,catalog);
+    repositoryCacheTimestamps=new Map(repositoryCacheTimestamps);repositoryCacheTimestamps.set(url,Date.now());
     repositoryErrors.delete(url);
+    const cacheSaved=saveRepositoryCatalogCache();
     $('repoForm').reset();$('repoForm').hidden=true;$('addRepoToggle').hidden=false;
     renderRepositories();renderPayloads();
-    setRepositoryStatus(`Added ${catalog.name} (${catalog.payloads.length} payloads).`);
+    setRepositoryStatus(`Added ${catalog.name} (${catalog.payloads.length} payloads).${cacheSaved?'':' The catalog could not be cached in this browser.'}`,cacheSaved?'':'error');
   }catch(error){
     console.error('Could not add payload repository:',error);
     setRepositoryStatus(`Could not add repository: ${error.message||'Unknown error.'}`,'error');

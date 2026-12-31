@@ -4,6 +4,7 @@ import {
   DEFAULT_REPOSITORIES,
   DEFAULT_REPOSITORY,
   normalizeRepositoryUrl,
+  parseLatestReleaseCatalog,
   parseRepositoryCatalog,
   searchPayloads,
 } from '../public/repository-catalog.mjs';
@@ -19,16 +20,44 @@ const entry = {
   description: 'A simple server',
 };
 
-test('default sources include Payload Manager and Payloads (NG) catalogs in order', () => {
+test('default sources include official, NG, and community catalogs', () => {
   assert.equal(DEFAULT_REPOSITORY.url, 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json');
   assert.deepEqual(DEFAULT_REPOSITORIES.map(({ name }) => name), [
     'Official Repository',
     'PS5 Payloads (NG)',
+    'kstuff-ng-p2k',
+    'ElKerninoStuff (kstuff-ng 14.xx)',
+    'ViceFX (windystrife)',
+    'Fenix46/ShadowMountPlus-14.23',
   ]);
   assert.equal(
     DEFAULT_REPOSITORIES[1].url,
     'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json',
   );
+});
+
+test('builds a safe payload catalog from the latest GitHub ELF release', () => {
+  const source = DEFAULT_REPOSITORIES.find(({ name }) => name === 'Fenix46/ShadowMountPlus-14.23');
+  const catalog = parseLatestReleaseCatalog({
+    tag_name: '1.7beta12-14.23.2',
+    assets: [
+      { name: 'ShadowMountPlus.zip', browser_download_url: 'https://github.com/Fenix46/ShadowMountPlus-14.23/releases/download/v1/archive.zip' },
+      { name: 'shadowmountplus.elf', browser_download_url: 'https://github.com/Fenix46/ShadowMountPlus-14.23/releases/download/v1/shadowmountplus.elf' },
+    ],
+  }, source);
+  assert.equal(catalog.name, source.name);
+  assert.equal(catalog.payloads[0].version, '1.7beta12-14.23.2');
+  assert.equal(catalog.payloads[0].filename, 'shadowmountplus.elf');
+  assert.equal(catalog.payloads[0].category, 'Games');
+  assert.equal(catalog.payloads[0].port, 10101);
+  assert.throws(() => parseLatestReleaseCatalog({
+    tag_name: 'v2',
+    assets: [{ name: 'other.elf', browser_download_url: 'https://github.com/Fenix46/ShadowMountPlus-14.23/releases/download/v2/other.elf' }],
+  }, source), /no matching ELF asset/);
+  assert.throws(() => parseLatestReleaseCatalog({
+    tag_name: 'v2',
+    assets: [{ name: 'shadowmountplus.elf', browser_download_url: 'https://example.com/shadowmountplus.elf' }],
+  }, source), /unexpected release download URL/);
 });
 
 test('normalizes valid source URLs and rejects unsupported or credentialed URLs', () => {

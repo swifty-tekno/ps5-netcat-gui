@@ -7,6 +7,42 @@ export const DEFAULT_REPOSITORIES = [
     name: 'PS5 Payloads (NG)',
     url: 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json',
   },
+  {
+    name: 'kstuff-ng-p2k',
+    url: 'https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest/download/repo.json',
+    apiUrl: 'https://api.github.com/repos/Pharaoh2k/kstuff-ng-p2k/releases/latest',
+    type: 'github-release',
+    repository: 'Pharaoh2k/kstuff-ng-p2k',
+    assetPrefix: 'kstuff-ng-p2k-',
+    category: 'Kernel Exploit',
+    author: 'Pharaoh2k',
+  },
+  {
+    name: 'ElKerninoStuff (kstuff-ng 14.xx)',
+    url: 'https://github.com/Fenix46/kstuff-ng-14.xx/releases/latest/download/repo.json',
+    apiUrl: 'https://api.github.com/repos/Fenix46/kstuff-ng-14.xx/releases/latest',
+    type: 'github-release',
+    repository: 'Fenix46/kstuff-ng-14.xx',
+    assetName: 'kstuff.elf',
+    category: 'Kernel Exploit',
+    author: 'Fenix46',
+  },
+  {
+    name: 'ViceFX (windystrife)',
+    url: 'https://raw.githubusercontent.com/windystrife/ps5-vicefx/main/repo.json',
+  },
+  {
+    name: 'Fenix46/ShadowMountPlus-14.23',
+    url: 'https://github.com/Fenix46/ShadowMountPlus-14.23',
+    displayUrl: 'https://github.com/Fenix46/ShadowMountPlus-14.23#port=10101&category=Games',
+    apiUrl: 'https://api.github.com/repos/Fenix46/ShadowMountPlus-14.23/releases/latest',
+    type: 'github-release',
+    repository: 'Fenix46/ShadowMountPlus-14.23',
+    assetName: 'shadowmountplus.elf',
+    category: 'Games',
+    author: 'Fenix46',
+    port: 10101,
+  },
 ];
 export const DEFAULT_REPOSITORY = DEFAULT_REPOSITORIES[0];
 
@@ -81,6 +117,54 @@ export function parseRepositoryCatalog(data, sourceUrl) {
   }
 
   return { name, url, payloads: entries, skipped: payloads.length - entries.length };
+}
+
+export function parseLatestReleaseCatalog(release, source) {
+  if (!release || typeof release !== 'object' || !Array.isArray(release.assets)) {
+    throw new Error('GitHub returned an invalid release.');
+  }
+  if (typeof release.tag_name !== 'string' || !release.tag_name.trim()) {
+    throw new Error('GitHub returned a release without a version tag.');
+  }
+  if (typeof source.repository !== 'string' || !/^[^/]+\/[^/]+$/.test(source.repository)) {
+    throw new Error('Release source is missing a valid GitHub repository.');
+  }
+
+  const asset = release.assets.find((item) => {
+    if (!item || typeof item.name !== 'string' || !item.name.toLowerCase().endsWith('.elf')) return false;
+    if (source.assetName) return item.name.toLowerCase() === source.assetName.toLowerCase();
+    return typeof source.assetPrefix === 'string'
+      && item.name.toLowerCase().startsWith(source.assetPrefix.toLowerCase());
+  });
+  if (!asset || typeof asset.browser_download_url !== 'string') {
+    throw new Error(`The latest ${source.name} release has no matching ELF asset.`);
+  }
+
+  const payloadUrl = normalizeRepositoryUrl(asset.browser_download_url);
+  const parsedUrl = new URL(payloadUrl);
+  if (parsedUrl.hostname !== 'github.com'
+    || !parsedUrl.pathname.startsWith(`/${source.repository}/releases/download/`)) {
+    throw new Error('GitHub returned an unexpected release download URL.');
+  }
+
+  const url = normalizeRepositoryUrl(source.url);
+  return {
+    name: source.name,
+    url,
+    skipped: 0,
+    payloads: [{
+      name: source.payloadName || source.name,
+      filename: asset.name,
+      url: payloadUrl,
+      version: release.tag_name.trim(),
+      description: source.description || '',
+      category: source.category || '',
+      author: source.author || '',
+      port: source.port || '',
+      source_name: source.name,
+      source_url: url,
+    }],
+  };
 }
 
 export function searchPayloads(payloads, query) {

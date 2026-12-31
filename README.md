@@ -7,7 +7,8 @@ No relay and nothing to install. The page talks straight to the
 `GET http://<ps5>:9021/?uri=<url>[&args=..][&pipe=0]` and **downloads the payload itself**. With the default `pipe=1`,
 the payload's stdout streams back over the same HTTP response and shows up in the page console.
 
-- **Catalog search**: use the Payloads and Repositories tabs to search collapsible, source-grouped payload cards with names, versions, filenames, descriptions, and available metadata. Add, reorder, and remove custom JSON catalogs; the Official Repository and PS5 Payloads (NG) are built in. The custom source list and order persist in this browser's local storage. Search matches payload names, filenames, versions, categories, and authors.
+- **Catalog search**: use the Payloads and Repositories tabs to search collapsible, source-grouped payload cards with names, versions, filenames, descriptions, and available metadata. Six sources are built in: Official Repository, PS5 Payloads (NG), kstuff-ng-p2k, ElKerninoStuff, ViceFX, and ShadowMountPlus. Add, reorder, hide, and remove sources; the source list, order, and hidden-source choices persist in this browser's local storage. Search matches payload names, filenames, versions, categories, and authors.
+- **Repository requests**: fetched catalogs are cached in this browser for three hours and shown immediately when you return. Expired or missing catalogs are fetched on startup; if an update fails, the last saved catalog stays available and failed sources retry once a minute while the page is visible. **REFRESH** checks every source immediately. The three GitHub release sources use GitHub's public Releases API to discover the latest ELF asset because their release `repo.json` links do not allow browser cross-origin requests. Other sources are fetched directly.
 - **Theme**: cycle between Device, Light, and Dark from the button in the page header. The selection is saved in this browser; Device follows your system setting.
 - **From URL**: the selected payload URL goes to the console as-is (e.g. a GitHub release `.elf`). The PS5 must be able to reach it.
 - Chrome/Edge: the HTTPS page reaching a LAN IP triggers the *Local Network Access* permission prompt (the page passes
@@ -16,7 +17,7 @@ the payload's stdout streams back over the same HTTP response and shows up in th
 - **PROBE** sends `GET /__payloadsend_probe__`; elfldr answers with an `[elfldr.elf] Error ...` line, which shows it is listening.
 - Limitations: sends payloads by URL only; the PS5 must be able to reach the URL. Needs the ps5-payload-dev elfldr (raw-only loaders such as a 9020 bin loader don't speak HTTP).
 
-Add the direct URL to a custom repository's JSON catalog (not its GitHub project page). A catalog may be a bare JSON array or an object with a `payloads` array. Each payload needs `name`, `filename`, and a direct HTTP(S) `url`; the catalog host must allow cross-origin browser requests (CORS).
+Add the direct URL to a custom repository's JSON catalog (not its GitHub project page). A catalog may be a bare JSON array or an object with a `payloads` array. Each payload needs `name`, `filename`, and a direct HTTP(S) `url`; the catalog host must allow cross-origin browser requests (CORS). Hide a source from the Repositories tab or restore it using the hidden-source controls above search.
 
 ## Build and deploy
 
