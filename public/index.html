@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PAYLOAD//SEND — PS5 payload sender, no relay</title>
-<meta name="description" content="Send .elf payloads to your PS5 elfldr straight from the browser. No relay, no install: drop a file, paste a URL, or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta name="description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
 <meta name="theme-color" content="#05060a">
-<link rel="canonical" href="https://sendpayload.pages.dev/">
+<link rel="canonical" href="https://swifty-tekno.github.io/ps5-netcat-gui/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12' rx='3' fill='%2339ff9f'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PAYLOAD//SEND">
-<meta property="og:url" content="https://sendpayload.pages.dev/">
+<meta property="og:url" content="https://swifty-tekno.github.io/ps5-netcat-gui/">
 <meta property="og:title" content="PAYLOAD//SEND — Ship PS5 payloads from your browser">
-<meta property="og:description" content="Send .elf payloads to your PS5 elfldr straight from the browser. No relay, no install: drop a file, paste a URL, or one-click FTP Server, PKG Manager, Payload Manager and more.">
-<meta property="og:image" content="https://sendpayload.pages.dev/og.jpg">
-<meta property="og:image:secure_url" content="https://sendpayload.pages.dev/og.jpg">
+<meta property="og:description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta property="og:image" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
+<meta property="og:image:secure_url" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PAYLOAD//SEND: Ship your payload. Send .elf payloads to your PS5 straight from the browser.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PAYLOAD//SEND — Ship PS5 payloads from your browser">
-<meta name="twitter:description" content="Send .elf payloads to your PS5 elfldr straight from the browser. No relay, no install: drop a file, paste a URL, or one-click FTP Server, PKG Manager, Payload Manager and more.">
-<meta name="twitter:image" content="https://sendpayload.pages.dev/og.jpg">
+<meta name="twitter:description" content="Send .elf payloads to your PS5 elfldr straight from the browser using a URL. No relay, no install: paste a URL or one-click FTP Server, PKG Manager, Payload Manager and more.">
+<meta name="twitter:image" content="https://swifty-tekno.github.io/ps5-netcat-gui/og.jpg">
 <meta name="twitter:image:alt" content="PAYLOAD//SEND: Ship your payload.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -146,26 +146,15 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <header>
   <div class="tag">◆ PS5 ELF LOADER · NO RELAY</div>
   <h1>Ship your <span class="grad">payload</span><span class="cursor"></span></h1>
-  <p class="sub">Drop an <code>.elf</code> or paste a URL, aim it at your console, and fire. The browser talks to the PS5 elfldr directly, and the console pulls the payload itself.</p>
+  <p class="sub">Paste a payload URL, aim it at your console, and fire. The browser talks to the PS5 elfldr directly, and the console pulls the payload itself.</p>
 </header>
 
 <main>
   <section class="card">
     <div class="ct"><span>TARGET &amp; PAYLOAD</span><span>01</span></div>
 
-    <div class="tabs"><button data-src="file" class="on">LOCAL FILE</button><button data-src="url">FROM URL</button></div>
-    <div class="src on" id="src-file">
-      <div class="drop" id="drop">
-        <div class="ico">[ ⇪ ]</div>
-        <p><b>Drop payload here</b> or click to browse</p>
-        <input type="file" id="file" accept=".elf,.bin,.self,application/octet-stream" hidden>
-      </div>
-      <div class="file" id="fileinfo"><span id="fname"></span><span id="fsize"></span></div>
-    </div>
-    <div class="src" id="src-url">
-      <label for="purl">PAYLOAD URL (http/https, reachable by the PS5)</label>
-      <input type="text" id="purl" spellcheck="false" autocomplete="off" placeholder="https://github.com/ps5-payload-dev/ftpsrv/releases/latest/download/ftpsrv-ps5.elf">
-    </div>
+    <label for="purl">PAYLOAD URL (http/https, reachable by the PS5)</label>
+    <input type="text" id="purl" spellcheck="false" autocomplete="off" placeholder="https://github.com/ps5-payload-dev/ftpsrv/releases/latest/download/ftpsrv-ps5.elf">
 
     <div class="row">
       <div><label for="ip">PS5 IP</label><input type="text" id="ip" placeholder="192.168.1.50" autocomplete="off" spellcheck="false"></div>
@@ -197,7 +186,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 
     <div class="note">
       <b>How it works:</b> the elfldr (port 9021) also understands <code>GET /?uri=&lt;url&gt;</code>, so the PS5 downloads the payload itself.
-      A <b>URL</b> goes to the console as-is. A <b>local file</b> is first parked in a private one-shot link (deleted when the PS5 downloads it, or after 15 min).
+      The payload URL goes to the console as-is, and the PS5 downloads it directly.
       Chrome/Edge ask to <b>allow local network access</b> the first time. Other browsers use the <i>open in new tab</i> fallback.
       Needs the <a href="https://github.com/ps5-payload-dev/elfldr" target="_blank" rel="noopener">ps5-payload-dev elfldr</a> and internet access on the PS5.
     </div>
@@ -212,37 +201,19 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 
 <script>
 const $=id=>document.getElementById(id);
-const term=$('term'); let file=null, src=localStorage.src||'file', okCount=+localStorage.okCount||0, ctl=null;
-const MAGICS=[0x464C457F,0x1D3D154F,0xEEF51454]; // ELF, PS4 SELF, PS5 SELF (little-endian u32)
+const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
 $('ip').value=localStorage.ip||''; $('port').value=localStorage.port||9021; $('purl').value=localStorage.purl||''; $('args').value=localStorage.args||'';
 $('pipe').checked=localStorage.pipe!=='0';
 
 function log(msg,cls='m'){const t=new Date().toLocaleTimeString();term.innerHTML+=`<span class="m">[${t}]</span> <span class="${cls}">${String(msg).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')}</span>\n`;term.scrollTop=term.scrollHeight}
 function out(txt){term.innerHTML+=`<span class="o">${txt.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')}</span>`;term.scrollTop=term.scrollHeight}
-const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 const target=()=>({ip:$('ip').value.trim(),port:+$('port').value});
-const hasSrc=()=>src==='file'?!!file:/^https?:\/\/\S+$/i.test($('purl').value.trim());
-const valid=()=>hasSrc()&&target().ip&&target().port>0&&target().port<65536;
-const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#qgrid button').forEach(b=>b.disabled=!!ctl);Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0',src})};
+const valid=()=>/^https?:\/\/\S+$/i.test($('purl').value.trim())&&target().ip&&target().port>0&&target().port<65536;
+const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#qgrid button').forEach(b=>b.disabled=!!ctl);Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
 const hostPart=ip=>ip.includes(':')&&!ip.startsWith('[')?`[${ip}]`:ip;
 const ps5url=(ip,port,path)=>`http://${hostPart(ip)}:${port}${path}`;
 
-function setSrc(s){src=s;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.src===s));
-  $('src-file').classList.toggle('on',s==='file');$('src-url').classList.toggle('on',s==='url');refresh()}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setSrc(b.dataset.src));
-setSrc(src);
-
-async function pick(f){if(!f)return;
-  const m=new DataView(await f.slice(0,4).arrayBuffer()); const magic=m.byteLength===4?m.getUint32(0,true):0;
-  if(!MAGICS.includes(magic)){log(`${f.name} is not an ELF/SELF payload, so elfldr would reject it`,'e');return}
-  file=f;$('fname').textContent=f.name;$('fsize').textContent=fmt(f.size);$('fileinfo').classList.add('show');
-  log(`loaded ${f.name} (${f.size} bytes)`,'o');refresh()}
-$('drop').onclick=()=>$('file').click();
-$('file').onchange=e=>pick(e.target.files[0]);
-['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
-['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
-$('drop').addEventListener('drop',e=>pick(e.dataTransfer.files[0]));
 ['ip','port','purl','args'].forEach(k=>$(k).oninput=refresh); $('pipe').onchange=refresh;
 
 // fetch() to a LAN IP from an https page: Chrome's Local Network Access needs targetAddressSpace (permission prompt).
@@ -252,14 +223,6 @@ const lanFetch=(url,o={})=>{const h=new URL(url).hostname;
   return fetch(url,{...lna,cache:'no-store',...o})};
 function showFallback(url){$('fblink').href=url;$('fallback').classList.add('show')}
 const blockedHint='the browser blocked the request (local network access denied, mixed content, or the PS5 is unreachable). Use OPEN IN NEW TAB, or allow local network access for this site.';
-
-// Upload a local file to the one-shot stash (XHR for progress).
-function stash(f){return new Promise((res,rej)=>{
-  const x=new XMLHttpRequest();x.open('POST','/api/stash?name='+encodeURIComponent(f.name));
-  x.setRequestHeader('content-type','application/octet-stream');
-  x.upload.onprogress=e=>{if(e.lengthComputable){$('bar').style.width=(e.loaded/e.total*60)+'%';$('sBytes').textContent=e.loaded}};
-  x.onload=()=>{let r;try{r=JSON.parse(x.responseText)}catch{r={ok:false,error:`HTTP ${x.status}`}}r.ok?res(r):rej(new Error(r.error))};
-  x.onerror=()=>rej(new Error('upload failed (network)'));x.send(f)})}
 
 $('probe').onclick=async()=>{
   const {ip,port}=target(); if(!ip)return log('enter the PS5 IP first','w');
@@ -289,23 +252,18 @@ QUICK.forEach(([name,ver,url])=>{const b=document.createElement('button');b.titl
 
 $('stop').onclick=()=>{if(ctl){ctl.abort();log('detached from payload output','w')}};
 
-// quick = {url,label}: send a preset URL (no args), regardless of the selected source tab
 async function send(quick){
   if(ctl||(!quick&&!valid()))return; const {ip,port}=target(); const args=quick?'':$('args').value.trim(), pipe=$('pipe').checked;
-  const mode=quick?'url':src;
   ctl=new AbortController(); refresh(); $('fallback').classList.remove('show'); $('bar').style.width='0'; const t0=performance.now();
   const tick=()=>$('sTime').textContent=((performance.now()-t0)/1000).toFixed(2)+'s';
-  let stashId=null, ok=false;
+  let ok=false;
   try{
-    let purl;
-    if(mode==='file'){log(`parking ${file.name} (${fmt(file.size)}) in a one-shot link ...`,'p');
-      const r=await stash(file);purl=r.url;stashId=r.id;$('sBytes').textContent=r.bytes}
-    else{purl=quick?quick.url:$('purl').value.trim();$('sBytes').textContent='–'}
+    const purl=quick?quick.url:$('purl').value.trim();$('sBytes').textContent='–';
     // elfldr only decodes %XX (not '+'), so build the query with encodeURIComponent
     const q=[args&&'args='+encodeURIComponent(args),!pipe&&'pipe=0'].filter(Boolean).join('&');
     const inner=purl+(q?(purl.includes('?')?'&':'?')+q:'');
     const url=ps5url(ip,port,'/?uri='+encodeURIComponent(inner));
-    log(`$ curl "http://${ip}:${port}/?uri=${mode==='file'?'<one-shot link>/'+file.name:purl}"`,'p');
+    log(`$ curl "http://${ip}:${port}/?uri=${purl}"`,'p');
     $('bar').style.width='70%';
     let r; try{r=await lanFetch(url,{signal:ctl.signal})}
     catch(e){if(e.name==='AbortError')throw e;showFallback(url);throw new Error(blockedHint)}
@@ -317,20 +275,19 @@ async function send(quick){
       if(first&&s){first=false;
         if(/\[elfldr\.elf\] Error/.test(got))break; // loader reported a failure: handled below
         ok=true;$('bar').style.width='100%';tick();okCount++;localStorage.okCount=okCount;$('sCount').textContent=okCount;
-        log(`elfldr accepted it, payload running on ${ip}:${port} ✓`,'o');stashId=null}
+        log(`elfldr accepted it, payload running on ${ip}:${port} ✓`,'o')}
       if(pipe&&s)out(s)}
     if(!ok){const m=got.match(/\[elfldr\.elf\][^\n\r]*/);
-      if(m)throw new Error(m[0]+(mode==='url'?' (can the PS5 reach that URL?)':''));
+      if(m)throw new Error(m[0]+' (can the PS5 reach that URL?)');
       ok=true;tick();okCount++;localStorage.okCount=okCount;$('sCount').textContent=okCount;$('bar').style.width='100%';
-      log(`elfldr accepted it, payload started on ${ip}:${port} ✓`,'o');stashId=null}
+      log(`elfldr accepted it, payload started on ${ip}:${port} ✓`,'o')}
     else log('payload closed its output','m');
   }catch(e){if(e.name!=='AbortError'){$('bar').style.width='0';tick();log('error: '+e.message,'e')}}
-  finally{if(stashId)fetch('/api/stash?id='+stashId,{method:'DELETE'}).catch(()=>{});
-    ctl=null;$('stop').hidden=true;refresh()}
+  finally{ctl=null;$('stop').hidden=true;refresh()}
 }
 $('send').onclick=()=>send();
 
-log('ready. pick a payload (file or URL), set the PS5 IP, and the port (elfldr default 9021).');
+log('ready. enter a payload URL, set the PS5 IP, and the port (elfldr default 9021).');
 </script>
 </body>
 </html>
