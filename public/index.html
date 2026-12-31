@@ -14,21 +14,21 @@
 :root{
   color-scheme:light;
   --bg:#f4f6f8; --panel:#fff; --line:#d8dee7;
-  --txt:#202630; --mut:#677384; --acc:#16734a; --acc3:#007f9e; --err:#c03952;
+  --txt:#202630; --mut:#677384; --acc:#16734a; --acc3:#007f9e; --err:#c03952; --star:#a66a00;
   --field:#f6f7f9; --subtle:#f1f3f6; --term-bg:#e9edf1; --primary-text:#fff;
   --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --sans:'Space Grotesk',system-ui,sans-serif;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#101317; --panel:#191d23; --line:#343b46;
-  --txt:#e7ebf0; --mut:#9aa4b2; --acc:#54c987; --acc3:#50c4df; --err:#ff7187;
+  --txt:#e7ebf0; --mut:#9aa4b2; --acc:#54c987; --acc3:#50c4df; --err:#ff7187; --star:#ffd166;
   --field:#11151a; --subtle:#222830; --term-bg:#0b0e12; --primary-text:#102118;
 }
 @media(prefers-color-scheme:dark){
   :root[data-theme="device"]{
     color-scheme:dark;
     --bg:#101317; --panel:#191d23; --line:#343b46;
-    --txt:#e7ebf0; --mut:#9aa4b2; --acc:#54c987; --acc3:#50c4df; --err:#ff7187;
+    --txt:#e7ebf0; --mut:#9aa4b2; --acc:#54c987; --acc3:#50c4df; --err:#ff7187; --star:#ffd166;
     --field:#11151a; --subtle:#222830; --term-bg:#0b0e12; --primary-text:#102118;
   }
 }
@@ -43,9 +43,10 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:14px 2
 .theme-button:hover{border-color:var(--acc);color:var(--acc)}
 
 main{max-width:1480px;margin:0 auto;padding:8px 24px 36px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start;gap:20px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
 .side-column{display:grid;align-content:start;gap:20px;min-width:0}
+.side-column>.card{min-width:0}
 .ct{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--mut);margin-bottom:18px;display:flex;justify-content:space-between}
 .ct span:first-child::before{content:"// ";color:var(--acc)}
 
@@ -105,7 +106,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .quick{margin-top:22px}
 .catalog-card{grid-column:auto}
 .catalog-card .quick{margin-top:0}
-.catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .catalog-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .catalog-toolbar{margin-top:7px}
 .catalog-toolbar input,.catalog-form input{min-width:0}
@@ -139,7 +140,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .hidden-sources button:hover{border-color:var(--acc3);color:var(--acc3)}
 .payload-groups{display:grid;gap:18px;margin-top:14px}
 .payload-source{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.payload-source>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.payload-source>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;min-width:0}
 .payload-source>summary::-webkit-details-marker{display:none}
 .payload-source>summary::after{content:'⌄';color:var(--mut);font:16px var(--mono)}
 .payload-source[open]>summary::after{content:'⌃'}
@@ -148,25 +149,66 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .payload-source-content{border-top:1px solid var(--line);padding:12px}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .qgrid .catalog-empty{grid-column:1/-1;padding:12px;color:var(--mut);font:12px var(--mono)}
-.payload-card{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:128px;padding:14px;text-align:left;color:var(--txt);background:var(--subtle);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.15s}
-.payload-card:hover:not(:disabled){border-color:var(--acc3);background:var(--field)}
-.payload-card:disabled{opacity:.45;cursor:not-allowed}
-.payload-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--acc);font:700 20px var(--mono)}
-.payload-content{display:grid;gap:5px;min-width:0}
-.payload-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.payload-name{font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-.payload-version{flex:0 0 auto;padding:3px 6px;border-radius:6px;background:var(--field);color:var(--txt);font:10px var(--mono)}
+.payload-card{position:relative;display:flex;align-items:stretch;width:100%;min-height:128px;border:1px solid var(--line);border-radius:14px;background:var(--subtle);transition:.15s}
+.payload-card:hover{border-color:var(--acc3);background:var(--field)}
+.payload-card-open{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;padding:14px 42px 14px 14px;border:0;border-radius:14px;background:transparent;color:var(--txt);text-align:left;cursor:pointer}
+.payload-card-open:hover:not(:disabled){color:var(--txt)}
+.payload-card-open:disabled{opacity:.5;cursor:not-allowed}
+.payload-icon{display:grid;place-items:center;flex:0 0 60px;width:60px;height:60px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--acc);font:700 20px var(--mono);object-fit:cover}
+.payload-favorite{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--mut);cursor:pointer;font:22px/1 var(--mono)}
+.payload-favorite:hover,.payload-favorite[aria-pressed="true"]{border-color:var(--star);color:var(--star)}
+.payload-content{display:grid;gap:5px;min-width:0;flex:1}
+.payload-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
+.payload-name{min-width:0;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.payload-version{flex:0 1 auto;max-width:100%;min-width:0;padding:3px 6px;border-radius:6px;background:var(--field);color:var(--txt);font:10px var(--mono);overflow-wrap:anywhere}
 .payload-filename{overflow-wrap:anywhere;color:var(--mut);font:10px var(--mono)}
 .payload-description{color:var(--mut);font:12px/1.4 var(--sans)}
 .payload-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
-.payload-tag{padding:3px 6px;border-radius:6px;background:var(--field);color:var(--mut);font:9px var(--mono)}
-.payload-stars{color:#ffd166}
+.payload-tag{max-width:100%;padding:3px 6px;border-radius:6px;background:var(--field);color:var(--mut);font:9px var(--mono);overflow-wrap:anywhere}
+.payload-stars{color:var(--star)}
+.favorites-filter[aria-pressed="true"]{border-color:var(--star);color:var(--star)}
+.payload-browser[hidden],.payload-detail[hidden]{display:none}
+.payload-detail{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.detail-back{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--subtle);color:var(--txt);cursor:pointer;font:11px var(--mono)}
+.detail-back:hover{border-color:var(--acc3);color:var(--acc3)}
+.detail-heading{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;margin-top:18px}
+.detail-icon{width:76px;height:76px;border-radius:14px;font-size:24px}
+.detail-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.detail-title-row .payload-favorite{position:static;flex:0 0 32px}
+.detail-title{min-width:0;flex:1;overflow-wrap:anywhere;font-size:20px;line-height:1.2}
+.detail-version{display:inline-block;max-width:100%;margin-top:8px;padding:4px 7px;border-radius:6px;background:var(--subtle);color:var(--mut);font:11px var(--mono);overflow-wrap:anywhere}
+.detail-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.detail-actions .btn{padding:10px 12px;font-size:12px}
+.detail-link{display:inline-flex;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--subtle);color:var(--txt);text-decoration:none;font:11px var(--mono)}
+.detail-link:hover{border-color:var(--acc3);color:var(--acc3)}
+.detail-section{margin-top:20px}
+.detail-section h3{margin-bottom:8px;color:var(--mut);font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.detail-description{color:var(--txt);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.detail-readme{color:var(--txt);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.detail-readme h1,.detail-readme h2,.detail-readme h3,.detail-readme h4{margin:16px 0 8px;line-height:1.25}
+.detail-readme h1{font-size:20px}.detail-readme h2{font-size:17px}.detail-readme h3{font-size:15px}.detail-readme h4{font-size:14px}
+.detail-readme p,.detail-readme ul,.detail-readme ol,.detail-readme blockquote,.detail-readme pre{margin:8px 0}
+.detail-readme ul,.detail-readme ol{padding-left:22px}
+.detail-readme blockquote{padding-left:12px;border-left:3px solid var(--line);color:var(--mut)}
+.detail-readme pre{overflow:auto;padding:10px;border-radius:9px;background:var(--term-bg);font:11px/1.5 var(--mono);white-space:pre-wrap}
+.detail-readme code{padding:1px 4px;border-radius:4px;background:var(--subtle);font:11px var(--mono)}
+.detail-readme pre code{padding:0;background:transparent}
+.detail-readme a{color:var(--acc3)}
+.detail-readme-status{color:var(--mut);font:11px var(--mono)}
 @media(max-width:600px){
+  .catalog-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .catalog-toolbar input{grid-column:1/-1}
+  .catalog-toolbar .btn.sec{min-width:0;padding:10px 5px;font-size:10px;letter-spacing:.04em;white-space:normal}
+  .qgrid{grid-template-columns:minmax(0,1fr)}
   .catalog-form{grid-template-columns:1fr 1fr}
   .catalog-form input{grid-column:1/-1}
   .repo-row{grid-template-columns:30px 30px minmax(0,1fr);gap:8px}
   .repo-position,.repo-icon{width:30px;height:30px}
   .repo-actions{grid-column:3;justify-self:end}
+  .detail-heading{grid-template-columns:60px minmax(0,1fr);gap:10px}
+  .detail-icon{width:60px;height:60px}
+  .detail-title{font-size:17px}
 }
 </style>
 </head>
@@ -226,13 +268,17 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
       </div>
       <div class="catalog-status" id="repoStatus" aria-live="polite"></div>
       <section class="catalog-panel" id="payloadsPanel" role="tabpanel" aria-labelledby="payloadsTab">
-        <div class="hidden-sources" id="hiddenSources" aria-live="polite"></div>
-        <label for="payloadSearch">SEARCH PAYLOADS</label>
-        <div class="catalog-toolbar">
-          <input type="text" id="payloadSearch" placeholder="Name, version, category, or author" autocomplete="off">
-          <button class="btn sec" id="refreshRepos" type="button">REFRESH</button>
+        <div class="payload-browser" id="payloadBrowser">
+          <div class="hidden-sources" id="hiddenSources" aria-live="polite"></div>
+          <label for="payloadSearch">SEARCH PAYLOADS</label>
+          <div class="catalog-toolbar">
+            <input type="text" id="payloadSearch" placeholder="Name, version, category, or author" autocomplete="off">
+            <button class="btn sec favorites-filter" id="favoritesOnly" type="button" aria-pressed="false">☆ FAVORITES</button>
+            <button class="btn sec" id="refreshRepos" type="button">REFRESH</button>
+          </div>
+          <div class="payload-groups" id="payloadGroups"></div>
         </div>
-        <div class="payload-groups" id="payloadGroups"></div>
+        <section class="payload-detail" id="payloadDetail" aria-live="polite" hidden></section>
       </section>
       <section class="catalog-panel" id="repositoriesPanel" role="tabpanel" aria-labelledby="repositoriesTab" hidden>
         <div class="repo-sources" id="repoSources" aria-label="Payload repositories"></div>
@@ -250,7 +296,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
 <script type="module">
-import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseLatestReleaseCatalog, parseRepositoryCatalog, searchPayloads } from './repository-catalog.mjs';
+import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseLatestReleaseCatalog, parseRepositoryCatalog, parseRepositoryIcons, resolveRepositoryAssetUrl, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -288,7 +334,7 @@ function log(msg,cls='m'){const t=new Date().toLocaleTimeString();term.innerHTML
 function out(txt){term.innerHTML+=`<span class="o">${txt.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')}</span>`;term.scrollTop=term.scrollHeight}
 const target=()=>({ip:$('ip').value.trim(),port:+$('port').value});
 const valid=()=>/^https?:\/\/\S+$/i.test($('purl').value.trim())&&target().ip&&target().port>0&&target().port<65536;
-const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#payloadGroups button').forEach(b=>b.disabled=!!ctl);Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
+const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#payloadGroups .payload-card-open,#payloadDetail .detail-send').forEach(b=>b.disabled=!!ctl||!valid());Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
 const hostPart=ip=>ip.includes(':')&&!ip.startsWith('[')?`[${ip}]`:ip;
 const ps5url=(ip,port,path)=>`http://${hostPart(ip)}:${port}${path}`;
 
@@ -314,8 +360,14 @@ $('probe').onclick=async()=>{
 const REPOSITORY_STORAGE_KEY='payloadRepositories';
 const HIDDEN_REPOSITORY_STORAGE_KEY='hiddenPayloadRepositories';
 const REPOSITORY_CACHE_STORAGE_KEY='payloadRepositoryCatalogCache';
+const REPOSITORY_ICON_CACHE_STORAGE_KEY='payloadRepositoryIconCache';
+const FAVORITE_PAYLOADS_STORAGE_KEY='favoritePayloads';
 const MAX_CATALOG_BYTES=16*1024*1024;
+const MAX_ICON_CATALOG_BYTES=4*1024*1024;
+const MAX_ICON_CACHE_BYTES=2*1024*1024;
 const REPOSITORY_CACHE_MAX_AGE=3*60*60*1000;
+const REPOSITORY_ICON_CACHE_MAX_AGE=7*24*60*60*1000;
+const MAX_README_BYTES=512*1024;
 const MAX_VISIBLE_PAYLOADS=100;
 
 function readSavedRepositories(){
@@ -377,7 +429,11 @@ function readSavedRepositoryCatalogCache(){
           ||Date.now()-record.fetchedAt<0) return;
         const source=repositories.find(item=>item.url===normalizeRepositoryUrl(record.url));
         if(!source||!record.catalog||!Array.isArray(record.catalog.payloads))return;
-        const catalog=parseRepositoryCatalog({name:source.name,payloads:record.catalog.payloads},source.url);
+        const catalog=parseRepositoryCatalog({
+          name:source.name,
+          icons_url:record.catalog.iconsUrl||source.iconsUrl,
+          payloads:record.catalog.payloads,
+        },source.url);
         catalogs.set(source.url,catalog);timestamps.set(source.url,record.fetchedAt);
       }catch(error){
         skipped++;
@@ -391,20 +447,75 @@ function readSavedRepositoryCatalogCache(){
   }
 }
 
+function readSavedRepositoryIconCache(){
+  const icons=new Map();
+  try{
+    const raw=localStorage.getItem(REPOSITORY_ICON_CACHE_STORAGE_KEY);
+    if(!raw)return {icons,error:''};
+    const records=JSON.parse(raw);
+    if(!Array.isArray(records))throw new Error('Saved icon cache is not an array.');
+    let skipped=0;
+    records.forEach(record=>{
+      try{
+        if(!record||typeof record.sourceUrl!=='string'||typeof record.iconsUrl!=='string'
+          ||!Number.isFinite(record.fetchedAt)||Date.now()-record.fetchedAt<0)return;
+        const sourceUrl=normalizeRepositoryUrl(record.sourceUrl);
+        const iconsUrl=resolveRepositoryAssetUrl(record.iconsUrl,sourceUrl);
+        const source=repositories.find(item=>item.url===sourceUrl);
+        if(!source||!iconsUrl||!record.icons||typeof record.icons!=='object')return;
+        icons.set(sourceUrl,{iconsUrl,fetchedAt:record.fetchedAt,icons:parseRepositoryIcons({icons:record.icons})});
+      }catch(error){
+        skipped++;
+        console.warn('Ignoring invalid cached payload icons:',error);
+      }
+    });
+    return {icons,error:skipped?'Some invalid cached payload icons were ignored.':''};
+  }catch(error){
+    console.error('Could not read cached payload icons:',error);
+    return {icons,error:'Cached payload icons could not be read; icons will refresh.'};
+  }
+}
+
+function readSavedFavorites(){
+  try{
+    const raw=localStorage.getItem(FAVORITE_PAYLOADS_STORAGE_KEY);
+    if(!raw)return {favorites:new Set(),error:''};
+    const saved=JSON.parse(raw);
+    if(!Array.isArray(saved))throw new Error('Saved favorites are not an array.');
+    const favorites=new Set(saved.filter(value=>typeof value==='string'&&value.length<=1024));
+    return {favorites,error:''};
+  }catch(error){
+    console.error('Could not read favorite payloads:',error);
+    return {favorites:new Set(),error:'Saved favorites could not be read.'};
+  }
+}
+
 const savedRepositories=readSavedRepositories();
 const savedHiddenRepositories=readHiddenRepositories();
 let repositories=[...DEFAULT_REPOSITORIES.map(source=>({...source})),...savedRepositories.repositories];
 const defaultRepositoryUrls=new Set(DEFAULT_REPOSITORIES.map(source=>source.url));
 const hiddenRepositoryUrls=savedHiddenRepositories.urls;
 const savedCatalogCache=readSavedRepositoryCatalogCache();
+const savedIconCache=readSavedRepositoryIconCache();
+const savedFavorites=readSavedFavorites();
 let repositoryCatalogs=savedCatalogCache.catalogs;
 let repositoryCacheTimestamps=savedCatalogCache.timestamps;
+let repositoryIcons=savedIconCache.icons;
+let favoritePayloadKeys=savedFavorites.favorites;
 let repositoryErrors=new Map();
+let repositoryIconErrors=new Map();
+let repositoryIconCacheWarning=savedIconCache.error;
+let selectedPayload=null;
+let detailRequest=0;
+let detailController=null;
+let favoritesOnly=false;
+const detailReadmeCache=new Map();
 let repositoryRequest=0;
 let repositoryConfigWarning=[
   savedRepositories.error,
   savedHiddenRepositories.error,
   savedCatalogCache.error,
+  savedFavorites.error,
 ].filter(Boolean).join(' ');
 
 function setRepositoryStatus(message,state=''){
@@ -457,6 +568,37 @@ function saveRepositoryCatalogCache(){
   }
 }
 
+function saveRepositoryIconCache(){
+  try{
+    const records=[...repositoryIcons].map(([sourceUrl,record])=>({
+      sourceUrl,
+      iconsUrl:record.iconsUrl,
+      fetchedAt:record.fetchedAt,
+      icons:record.icons,
+    }));
+    const raw=JSON.stringify(records);
+    if(new TextEncoder().encode(raw).byteLength>MAX_ICON_CACHE_BYTES){
+      console.error('Could not cache payload icons: the icon cache exceeds 2 MiB.');
+      return false;
+    }
+    localStorage.setItem(REPOSITORY_ICON_CACHE_STORAGE_KEY,raw);
+    return true;
+  }catch(error){
+    console.error('Could not cache payload icons:',error);
+    return false;
+  }
+}
+
+function saveFavoritePayloads(){
+  try{
+    localStorage.setItem(FAVORITE_PAYLOADS_STORAGE_KEY,JSON.stringify([...favoritePayloadKeys]));
+    return true;
+  }catch(error){
+    console.error('Could not save favorite payloads:',error);
+    return false;
+  }
+}
+
 function setRepositoryHidden(url,hidden){
   const wasHidden=hiddenRepositoryUrls.has(url);
   if(wasHidden===hidden)return;
@@ -472,13 +614,13 @@ function setRepositoryHidden(url,hidden){
   setRepositoryStatus(`${source?source.name:'Repository'} ${hidden?'hidden from':'shown in'} search.`);
 }
 
-async function readCatalogJson(response){
+async function readResponseText(response,maxBytes,label){
   const length=Number(response.headers.get('content-length'));
-  if(Number.isFinite(length)&&length>MAX_CATALOG_BYTES)throw new Error('Catalog is larger than 16 MiB.');
+  if(Number.isFinite(length)&&length>maxBytes)throw new Error(`${label} is larger than the allowed size.`);
   if(!response.body||typeof response.body.getReader!=='function'){
     const bytes=await response.arrayBuffer();
-    if(bytes.byteLength>MAX_CATALOG_BYTES)throw new Error('Catalog is larger than 16 MiB.');
-    return JSON.parse(new TextDecoder().decode(bytes));
+    if(bytes.byteLength>maxBytes)throw new Error(`${label} is larger than the allowed size.`);
+    return new TextDecoder().decode(bytes);
   }
   const reader=response.body.getReader(),chunks=[];
   let total=0;
@@ -486,16 +628,20 @@ async function readCatalogJson(response){
     const {done,value}=await reader.read();
     if(done)break;
     total+=value.byteLength;
-    if(total>MAX_CATALOG_BYTES){
-      await reader.cancel().catch(error=>console.warn('Could not cancel oversized catalog response:',error));
-      throw new Error('Catalog is larger than 16 MiB.');
+    if(total>maxBytes){
+      await reader.cancel().catch(error=>console.warn(`Could not cancel oversized ${label.toLowerCase()} response:`,error));
+      throw new Error(`${label} is larger than the allowed size.`);
     }
     chunks.push(value);
   }
   const bytes=new Uint8Array(total);
   let offset=0;
   for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength}
-  return JSON.parse(new TextDecoder().decode(bytes));
+  return new TextDecoder().decode(bytes);
+}
+
+async function readCatalogJson(response,maxBytes=MAX_CATALOG_BYTES,label='Catalog'){
+  return JSON.parse(await readResponseText(response,maxBytes,label));
 }
 
 async function fetchRepository(source){
@@ -505,12 +651,67 @@ async function fetchRepository(source){
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     const data=await readCatalogJson(response);
     if(source.type==='github-release')return parseLatestReleaseCatalog(data,source);
-    return parseRepositoryCatalog(data,source.url);
+    const catalog=parseRepositoryCatalog(data,source.url);
+    if(!catalog.iconsUrl&&source.iconsUrl)catalog.iconsUrl=source.iconsUrl;
+    return catalog;
   }catch(error){
     if(error.name==='AbortError')throw new Error('Request timed out after 15 seconds.');
     if(error instanceof TypeError)throw new Error(`Network or CORS error: ${error.message}`);
     throw error;
   }finally{clearTimeout(timeout)}
+}
+
+function repositoryIconWarning(){
+  const errors=[...repositoryIconErrors].map(([url,message])=>`${new URL(url).hostname} icons: ${message}`);
+  if(repositoryIconCacheWarning)errors.push(repositoryIconCacheWarning);
+  return errors.join(' ');
+}
+
+async function refreshRepositoryIcons(){
+  const request=repositoryRequest;
+  let changed=false;
+  await Promise.all(repositories.map(async source=>{
+    const catalog=repositoryCatalogs.get(source.url);
+    if(!catalog)return;
+    const iconsUrl=resolveRepositoryAssetUrl(catalog.iconsUrl||source.iconsUrl,source.url);
+    if(!iconsUrl){repositoryIconErrors.delete(source.url);return}
+    const previous=repositoryIcons.get(source.url);
+    if(previous&&previous.iconsUrl===iconsUrl
+      &&Date.now()-previous.fetchedAt<REPOSITORY_ICON_CACHE_MAX_AGE)return;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(iconsUrl,{signal:controller.signal,cache:'default'});
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      const data=await readCatalogJson(response,MAX_ICON_CATALOG_BYTES,'Icon catalog');
+      const allIcons=parseRepositoryIcons(data);
+      if(request!==repositoryRequest||!repositories.some(item=>item.url===source.url))return;
+      const referenced=new Set(catalog.payloads
+        .map(payload=>payload.icon_key)
+        .filter(key=>typeof key==='string'&&key.length<=127));
+      const icons=Object.create(null);
+      for(const key of referenced)if(allIcons[key])icons[key]=allIcons[key];
+      repositoryIcons=new Map(repositoryIcons);
+      repositoryIcons.set(source.url,{iconsUrl,fetchedAt:Date.now(),icons});
+      repositoryIconErrors.delete(source.url);
+      changed=true;
+    }catch(error){
+      if(request!==repositoryRequest)return;
+      const message=error.name==='AbortError'
+        ?'request timed out after 15 seconds.'
+        :error instanceof TypeError
+          ?`network or CORS error: ${error.message}`
+          :error.message||'Unknown icon catalog error.';
+      console.error(`Could not load payload icons from ${iconsUrl}:`,error);
+      repositoryIconErrors=new Map(repositoryIconErrors);
+      repositoryIconErrors.set(source.url,message);
+    }finally{clearTimeout(timeout)}
+  }));
+  if(request!==repositoryRequest)return;
+  if(changed){
+    if(!saveRepositoryIconCache())repositoryIconCacheWarning='Icons loaded but could not be cached in this browser.';
+    else repositoryIconCacheWarning='';
+  }
+  renderPayloads();
 }
 
 function moveRepository(url,direction){
@@ -581,10 +782,18 @@ function renderRepositories(){
         const hiddenSaveFailed=wasHidden&&!saveHiddenRepositories();
         if(hiddenSaveFailed)hiddenRepositoryUrls.add(source.url);
         repositoryCatalogs.delete(source.url);repositoryErrors.delete(source.url);
+        repositoryIconErrors.delete(source.url);
+        repositoryIcons=new Map(repositoryIcons);repositoryIcons.delete(source.url);
         repositoryCacheTimestamps.delete(source.url);
+        if(selectedPayload&&selectedPayload.source_url===source.url){
+          selectedPayload=null;detailRequest++;
+          if(detailController)detailController.abort();
+          detailController=null;
+        }
         const cacheSaveFailed=!saveRepositoryCatalogCache();
+        const iconCacheSaveFailed=!saveRepositoryIconCache();
         renderRepositories();renderPayloads();
-        setRepositoryStatus(`Repository removed.${hiddenSaveFailed?' Its hidden setting could not be removed from browser storage.':''}${cacheSaveFailed?' Its cached catalog could not be removed from browser storage.':''}`,hiddenSaveFailed||cacheSaveFailed?'error':'');
+        setRepositoryStatus(`Repository removed.${hiddenSaveFailed?' Its hidden setting could not be removed from browser storage.':''}${cacheSaveFailed?' Its cached catalog could not be removed from browser storage.':''}${iconCacheSaveFailed?' Its cached icons could not be removed from browser storage.':''}`,hiddenSaveFailed||cacheSaveFailed||iconCacheSaveFailed?'error':'');
       };
       actions.append(moveUp,moveDown,remove);
     }
@@ -615,8 +824,352 @@ function renderHiddenSources(){
   });
 }
 
+const SAFE_IMAGE_DATA=/^data:image\/(?:png|jpeg|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function payloadFavoriteKey(payload){
+  return JSON.stringify([
+    payload.source_url||'',
+    String(payload.id||payload.filename||payload.name||payload.url),
+  ]);
+}
+
+function updateFavoritesFilter(){
+  const button=$('favoritesOnly');
+  button.textContent=`${favoritesOnly?'★':'☆'} FAVORITES${favoritePayloadKeys.size?` (${favoritePayloadKeys.size})`:''}`;
+  button.setAttribute('aria-pressed',String(favoritesOnly));
+  button.title=favoritesOnly?'Show all payloads':'Show only favorite payloads';
+}
+
+function togglePayloadFavorite(payload){
+  const key=payloadFavoriteKey(payload),wasFavorite=favoritePayloadKeys.has(key);
+  favoritePayloadKeys=new Set(favoritePayloadKeys);
+  if(wasFavorite)favoritePayloadKeys.delete(key);
+  else favoritePayloadKeys.add(key);
+  if(!saveFavoritePayloads()){
+    favoritePayloadKeys=new Set(favoritePayloadKeys);
+    if(wasFavorite)favoritePayloadKeys.add(key);
+    else favoritePayloadKeys.delete(key);
+    setRepositoryStatus('Could not save favorites in this browser. Check its storage settings.','error');
+    return;
+  }
+  updateFavoritesFilter();
+  renderPayloads();
+}
+
+function payloadIconSource(payload){
+  const sourceUrl=payload.source_url;
+  const catalog=repositoryCatalogs.get(sourceUrl);
+  const source=repositories.find(item=>item.url===sourceUrl);
+  const expectedUrl=resolveRepositoryAssetUrl(catalog?.iconsUrl||source?.iconsUrl,sourceUrl);
+  const cached=repositoryIcons.get(sourceUrl);
+  if(payload.icon_key&&cached&&cached.iconsUrl===expectedUrl&&cached.icons[payload.icon_key]){
+    return cached.icons[payload.icon_key];
+  }
+  return typeof payload.icon==='string'&&payload.icon.length<=12288&&SAFE_IMAGE_DATA.test(payload.icon)
+    ?payload.icon:'';
+}
+
+function makePayloadIcon(payload,className='payload-icon'){
+  const src=payloadIconSource(payload);
+  if(src){
+    const image=document.createElement('img');
+    image.className=className;image.src=src;image.alt=payload.name;image.loading='lazy';
+    image.onerror=()=>{
+      const fallback=document.createElement('span');
+      fallback.className=className;fallback.setAttribute('aria-hidden','true');
+      fallback.textContent=(payload.name.trim()[0]||'?').toUpperCase();
+      image.replaceWith(fallback);
+    };
+    return image;
+  }
+  const fallback=document.createElement('span');
+  fallback.className=className;fallback.setAttribute('aria-hidden','true');
+  fallback.textContent=(payload.name.trim()[0]||'?').toUpperCase();
+  return fallback;
+}
+
+function makeFavoriteButton(payload){
+  const favorite=favoritePayloadKeys.has(payloadFavoriteKey(payload));
+  const button=document.createElement('button');
+  button.className='payload-favorite';button.type='button';
+  button.textContent=favorite?'★':'☆';
+  button.title=favorite?'Remove from favorites':'Add to favorites';
+  button.setAttribute('aria-label',`${favorite?'Remove':'Add'} ${payload.name} ${favorite?'from':'to'} favorites`);
+  button.setAttribute('aria-pressed',String(favorite));
+  button.onclick=()=>togglePayloadFavorite(payload);
+  return button;
+}
+
+function makePayloadTag(value,extraClass=''){
+  const tag=document.createElement('span');
+  tag.className=`payload-tag${extraClass?` ${extraClass}`:''}`;
+  tag.textContent=value;
+  return tag;
+}
+
+function safeExternalUrl(value,baseUrl){
+  return resolveRepositoryAssetUrl(value,baseUrl||'https://example.com/');
+}
+
+function payloadReadmeUrls(payload){
+  const urls=[];
+  const add=value=>{
+    if(value&&!urls.includes(value))urls.push(value);
+  };
+  const detailsUrl=safeExternalUrl(payload.details_url,payload.source_url||payload.url);
+  if(detailsUrl){
+    const parsed=new URL(detailsUrl);
+    const path=parsed.pathname.toLowerCase();
+    if(parsed.hostname!=='api.github.com'&&(path.includes('readme')||path.endsWith('.md')))add(detailsUrl);
+  }
+  const sources=[payload.source,payload.source_direct,payload.url];
+  for(const value of sources){
+    let parsed;
+    try{parsed=new URL(value)}catch{continue}
+    if(parsed.hostname!=='github.com')continue;
+    const parts=parsed.pathname.split('/').filter(Boolean);
+    if(parts.length<2)continue;
+    const [owner,repository,...rest]=parts;
+    if(rest[0]==='blob'&&rest.length>=3){
+      add(`https://raw.githubusercontent.com/${owner}/${repository}/${rest.slice(1).join('/')}`);
+    }
+    for(const branch of ['HEAD','main','master']){
+      add(`https://raw.githubusercontent.com/${owner}/${repository}/${branch}/README.md`);
+    }
+  }
+  return urls.slice(0,5);
+}
+
+function appendMarkdownInline(container,text,baseUrl){
+  const pattern=/(!?)\[([^\]]*)\]\(([^)\s]+)(?:\s+[^)]*)?\)|`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*/g;
+  let lastIndex=0,match;
+  while((match=pattern.exec(text))){
+    container.append(document.createTextNode(text.slice(lastIndex,match.index)));
+    if(match[1]){
+      if(match[1]!=='!'){
+        const href=safeExternalUrl(match[3],baseUrl);
+        if(href){
+          const link=document.createElement('a');
+          link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=match[2];
+          container.append(link);
+        }else container.append(document.createTextNode(match[2]));
+      }else if(match[2]){
+        container.append(document.createTextNode(`[Image: ${match[2]}]`));
+      }
+    }else if(match[4]){
+      const code=document.createElement('code');code.textContent=match[4];container.append(code);
+    }else if(match[5]||match[6]){
+      const strong=document.createElement('strong');strong.textContent=match[5]||match[6];container.append(strong);
+    }else if(match[7]){
+      const emphasis=document.createElement('em');emphasis.textContent=match[7];container.append(emphasis);
+    }
+    lastIndex=pattern.lastIndex;
+  }
+  container.append(document.createTextNode(text.slice(lastIndex)));
+}
+
+function renderPayloadReadme(container,markdown,baseUrl){
+  container.textContent='';
+  const lines=markdown.split(/\r?\n/);
+  let paragraph=[],list=null,listType='',codeLines=null;
+  const flushParagraph=()=>{
+    if(!paragraph.length)return;
+    const p=document.createElement('p');
+    appendMarkdownInline(p,paragraph.join(' '),baseUrl);
+    container.append(p);paragraph=[];
+  };
+  const flushList=()=>{list=null;listType=''};
+  const appendCode=()=>{
+    const pre=document.createElement('pre'),code=document.createElement('code');
+    code.textContent=codeLines.join('\n');pre.append(code);container.append(pre);codeLines=null;
+  };
+  for(const line of lines){
+    if(codeLines){
+      if(/^```/.test(line))appendCode();
+      else codeLines.push(line);
+      continue;
+    }
+    if(/^```/.test(line)){flushParagraph();flushList();codeLines=[];continue}
+    if(!line.trim()){flushParagraph();flushList();continue}
+    const heading=line.match(/^(#{1,6})\s+(.+)$/);
+    if(heading){
+      flushParagraph();flushList();
+      const element=document.createElement(`h${heading[1].length}`);
+      appendMarkdownInline(element,heading[2],baseUrl);container.append(element);continue;
+    }
+    if(/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line)){
+      flushParagraph();flushList();container.append(document.createElement('hr'));continue;
+    }
+    const item=line.match(/^\s*([-*+]|\d+[.)])\s+(.+)$/);
+    if(item){
+      flushParagraph();
+      const type=/^\d/.test(item[1])?'ol':'ul';
+      if(listType!==type){flushList();list=document.createElement(type);listType=type;container.append(list)}
+      const li=document.createElement('li');appendMarkdownInline(li,item[2],baseUrl);list.append(li);continue;
+    }
+    const quote=line.match(/^\s*>\s?(.*)$/);
+    if(quote){
+      flushParagraph();flushList();
+      const blockquote=document.createElement('blockquote');
+      appendMarkdownInline(blockquote,quote[1],baseUrl);container.append(blockquote);continue;
+    }
+    flushList();paragraph.push(line.trim());
+  }
+  flushParagraph();flushList();
+  if(codeLines)appendCode();
+}
+
+function renderReadmeState(payload){
+  const container=$('detailReadme');
+  if(!container)return;
+  const state=detailReadmeCache.get(payloadFavoriteKey(payload));
+  container.textContent='';
+  if(!state||state.status==='loading'){
+    const status=document.createElement('p');status.className='detail-readme-status';
+    status.textContent='Loading README...';container.append(status);return;
+  }
+  if(state.status==='unavailable'||state.status==='error'){
+    const status=document.createElement('p');status.className='detail-readme-status';
+    status.textContent=state.message;container.append(status);
+    if(state.status==='error'){
+      const retry=document.createElement('button');
+      retry.className='detail-back';retry.type='button';retry.textContent='RETRY README';
+      retry.onclick=()=>{detailReadmeCache.delete(payloadFavoriteKey(payload));loadPayloadReadme(payload)};
+      container.append(retry);
+    }
+    return;
+  }
+  renderPayloadReadme(container,state.markdown,state.url);
+}
+
+async function loadPayloadReadme(payload){
+  const key=payloadFavoriteKey(payload),existing=detailReadmeCache.get(key);
+  if(existing&&['loaded','unavailable'].includes(existing.status)){
+    renderReadmeState(payload);return;
+  }
+  const urls=payloadReadmeUrls(payload);
+  if(!urls.length){
+    detailReadmeCache.set(key,{status:'unavailable',message:'No README is available for this payload.'});
+    renderReadmeState(payload);return;
+  }
+  const request=detailRequest,controller=new AbortController();
+  detailController=controller;
+  let timedOut=false,lastError='';
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort()},12000);
+  detailReadmeCache.set(key,{status:'loading'});
+  renderReadmeState(payload);
+  try{
+    for(const url of urls){
+      if(request!==detailRequest)return;
+      try{
+        const response=await fetch(url,{signal:controller.signal,cache:'default'});
+        if(!response.ok){lastError=`HTTP ${response.status}`;continue}
+        const markdown=await readResponseText(response,MAX_README_BYTES,'README');
+        if(request!==detailRequest)return;
+        detailReadmeCache.set(key,{status:'loaded',markdown,url});
+        renderReadmeState(payload);return;
+      }catch(error){
+        if(request!==detailRequest)return;
+        if(error.name==='AbortError')throw error;
+        lastError=error instanceof TypeError?`Network or CORS error: ${error.message}`:error.message||'README could not be read.';
+      }
+    }
+    detailReadmeCache.set(key,{
+      status:'error',
+      message:timedOut?'README request timed out.':lastError?`README could not be loaded (${lastError}).`:'No README was found in the source repository.',
+    });
+    renderReadmeState(payload);
+  }catch(error){
+    if(request!==detailRequest)return;
+    detailReadmeCache.set(key,{
+      status:'error',
+      message:timedOut?'README request timed out.':error.message||'README could not be loaded.',
+    });
+    renderReadmeState(payload);
+  }finally{
+    clearTimeout(timeout);
+    if(detailController===controller)detailController=null;
+  }
+}
+
+function closePayloadDetails(){
+  selectedPayload=null;detailRequest++;
+  if(detailController)detailController.abort();
+  detailController=null;
+  renderPayloads();
+}
+
+function openPayloadDetails(payload){
+  selectedPayload=payload;detailRequest++;
+  if(detailController)detailController.abort();
+  detailController=null;
+  renderPayloads();
+  loadPayloadReadme(payload);
+}
+
+function renderPayloadDetail(payload){
+  const detail=$('payloadDetail');
+  detail.textContent='';
+  const back=document.createElement('button');
+  back.className='detail-back';back.type='button';back.textContent='← BACK TO PAYLOADS';
+  back.onclick=closePayloadDetails;
+  const heading=document.createElement('div'),icon=makePayloadIcon(payload,'payload-icon detail-icon');
+  const info=document.createElement('div'),titleRow=document.createElement('div');
+  const title=document.createElement('h2');
+  title.textContent=payload.name;title.className='detail-title';
+  titleRow.className='detail-title-row';titleRow.append(title,makeFavoriteButton(payload));
+  info.append(titleRow);
+  if(payload.version){
+    const version=document.createElement('span');version.className='detail-version';
+    version.textContent=`Version ${payload.version}`;info.append(version);
+  }
+  heading.className='detail-heading';heading.append(icon,info);
+  const metadata=document.createElement('div');metadata.className='detail-meta';
+  for(const value of [payload.filename,payload.category,payload.author]){
+    if(value)metadata.append(makePayloadTag(value));
+  }
+  if(Number.isFinite(payload.stars)&&payload.stars>0){
+    metadata.append(makePayloadTag(`★ ${payload.stars} stars`,'payload-stars'));
+  }
+  const actions=document.createElement('div');actions.className='detail-actions';
+  const sendButton=document.createElement('button');
+  sendButton.className='btn pri detail-send';sendButton.type='button';sendButton.textContent='SEND TO PS5';
+  sendButton.disabled=!!ctl||!valid();
+  sendButton.onclick=()=>{
+    $('purl').value=payload.url;refresh();
+    if(!valid())return log('enter the PS5 IP and port first','w');
+    log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
+    send();
+  };
+  actions.append(sendButton);
+  const payloadLink=document.createElement('a');
+  payloadLink.className='detail-link';payloadLink.href=payload.url;payloadLink.target='_blank';
+  payloadLink.rel='noopener noreferrer';payloadLink.textContent='PAYLOAD URL ↗';actions.append(payloadLink);
+  const sourceUrl=safeExternalUrl(payload.source||payload.source_direct,payload.source_url||payload.url);
+  if(sourceUrl){
+    const sourceLink=document.createElement('a');
+    sourceLink.className='detail-link';sourceLink.href=sourceUrl;sourceLink.target='_blank';
+    sourceLink.rel='noopener noreferrer';sourceLink.textContent='SOURCE ↗';actions.append(sourceLink);
+  }
+  const description=document.createElement('section');description.className='detail-section';
+  const descriptionHeading=document.createElement('h3');descriptionHeading.textContent='Description';
+  const descriptionText=document.createElement('p');descriptionText.className='detail-description';
+  descriptionText.textContent=payload.description||'No description was provided by this source.';
+  description.append(descriptionHeading,descriptionText);
+  const readme=document.createElement('section');readme.className='detail-section';
+  const readmeHeading=document.createElement('h3');readmeHeading.textContent='README';
+  const readmeContent=document.createElement('div');readmeContent.className='detail-readme';readmeContent.id='detailReadme';
+  readme.setAttribute('aria-live','polite');readme.append(readmeHeading,readmeContent);
+  detail.append(back,heading,metadata,actions,description,readme);
+  renderReadmeState(payload);
+}
+
 function renderPayloads(){
   const container=$('payloadGroups'),query=$('payloadSearch').value;
+  const browser=$('payloadBrowser'),detail=$('payloadDetail');
+  browser.hidden=!!selectedPayload;detail.hidden=!selectedPayload;
+  updateFavoritesFilter();
+  if(selectedPayload){renderPayloadDetail(selectedPayload);return}
   const groups=[];
   repositories.forEach(source=>{
     const catalog=repositoryCatalogs.get(source.url);
@@ -628,6 +1181,8 @@ function renderPayloads(){
     return {
       name:group.name,
       payloads:searchPayloads(payloads,query).filter(payload=>{
+        const key=payloadFavoriteKey(payload);
+        if(favoritesOnly&&!favoritePayloadKeys.has(key))return false;
         if(seen.has(payload.url))return false;
         seen.add(payload.url);return true;
       }),
@@ -637,7 +1192,9 @@ function renderPayloads(){
   if(!matches.length){
     const empty=document.createElement('div');
     empty.className='catalog-empty';
-    empty.textContent=query.trim()?'No matching payloads.':'No payloads are available.';
+    empty.textContent=favoritesOnly&&!favoritePayloadKeys.size
+      ?'No favorites yet. Open a payload to save it.'
+      :query.trim()?'No matching payloads.':favoritesOnly?'No favorite payloads match this search.':'No payloads are available.';
     container.append(empty);
     return;
   }
@@ -653,13 +1210,13 @@ function renderPayloads(){
     content.className='payload-source-content';
     grid.className='qgrid';
     group.payloads.slice(0,MAX_VISIBLE_PAYLOADS).forEach(payload=>{
-      const button=document.createElement('button'),icon=document.createElement('span');
+      const card=document.createElement('article'),button=document.createElement('button');
       const details=document.createElement('span'),titleRow=document.createElement('span');
       const name=document.createElement('span'),filename=document.createElement('span');
-      button.className='payload-card';button.type='button';
-      button.title=`Send ${payload.name}\n${payload.url}`;
-      icon.className='payload-icon';icon.setAttribute('aria-hidden','true');
-      icon.textContent=(payload.name.trim()[0]||'?').toUpperCase();
+      card.className='payload-card';
+      button.className='payload-card-open';button.type='button';
+      button.title=`View details for ${payload.name}`;
+      const icon=makePayloadIcon(payload);
       details.className='payload-content';
       titleRow.className='payload-title-row';
       name.className='payload-name';name.textContent=payload.name;
@@ -673,33 +1230,21 @@ function renderPayloads(){
       details.append(titleRow,filename);
       if(payload.description){
         const description=document.createElement('span');
-        description.className='payload-description';
-        description.textContent=payload.description;
+        description.className='payload-description';description.textContent=payload.description;
         details.append(description);
       }
-      const metadata=document.createElement('span');
-      metadata.className='payload-meta';
+      const metadata=document.createElement('span');metadata.className='payload-meta';
       for(const value of [payload.category,payload.author]){
-        if(!value)continue;
-        const tag=document.createElement('span');
-        tag.className='payload-tag';tag.textContent=value;
-        metadata.append(tag);
+        if(value)metadata.append(makePayloadTag(value));
       }
       if(Number.isFinite(payload.stars)&&payload.stars>0){
-        const stars=document.createElement('span');
-        stars.className='payload-tag payload-stars';stars.textContent=`★ ${payload.stars}`;
-        metadata.append(stars);
+        metadata.append(makePayloadTag(`★ ${payload.stars}`,'payload-stars'));
       }
       if(metadata.childNodes.length)details.append(metadata);
       button.append(icon,details);
-      button.onclick=()=>{
-        const {ip,port}=target();
-        if(!ip||!(port>0&&port<65536))return log('enter the PS5 IP and port first','w');
-        $('purl').value=payload.url;refresh();
-        log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
-        send();
-      };
-      grid.append(button);
+      button.onclick=()=>openPayloadDetails(payload);
+      card.append(makeFavoriteButton(payload),button);
+      grid.append(card);
     });
     if(group.payloads.length>MAX_VISIBLE_PAYLOADS){
       const note=document.createElement('div');
@@ -724,10 +1269,12 @@ async function refreshRepositories(force=false,retryFailures=false){
       ||now-nextTimestamps.get(source.url)>=REPOSITORY_CACHE_MAX_AGE);
   $('refreshRepos').disabled=true;
   if(!pending.length){
+    await refreshRepositoryIcons();
     const loaded=[...nextCatalogs.values()].reduce((count,catalog)=>count+catalog.payloads.length,0);
+    const iconWarning=repositoryIconWarning();
     setRepositoryStatus(
-      `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${nextCatalogs.size} repositories (cached). Press REFRESH to check for updates.`,
-      repositoryConfigWarning?'error':''
+      `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${nextCatalogs.size} repositories (cached). Press REFRESH to check for updates.${iconWarning?` ${iconWarning}`:''}`,
+      repositoryConfigWarning||iconWarning?'error':''
     );
     $('refreshRepos').disabled=false;
     return;
@@ -751,17 +1298,21 @@ async function refreshRepositories(force=false,retryFailures=false){
   if(request!==repositoryRequest)return;
   repositoryCatalogs=nextCatalogs;repositoryCacheTimestamps=nextTimestamps;repositoryErrors=errors;
   renderRepositories();renderPayloads();
+  await refreshRepositoryIcons();
+  if(request!==repositoryRequest)return;
   const loaded=[...repositoryCatalogs.values()].reduce((count,catalog)=>count+catalog.payloads.length,0);
   const errorSummary=[...errors].map(([url,message])=>`${new URL(url).hostname}: ${message}`).join(' ');
+  const iconWarning=repositoryIconWarning();
   const cacheSaved=saveRepositoryCatalogCache();
   setRepositoryStatus(
-    `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${sources.length-errors.size} of ${sources.length} repositories.${errorSummary?` ${errorSummary}`:''}${cacheSaved?'':' Could not cache catalogs in this browser.'}`,
-    errors.size||repositoryConfigWarning||!cacheSaved?'error':''
+    `${repositoryConfigWarning?`Warning: ${repositoryConfigWarning} `:''}${loaded} payloads loaded from ${sources.length-errors.size} of ${sources.length} repositories.${errorSummary?` ${errorSummary}`:''}${iconWarning?` ${iconWarning}`:''}${cacheSaved?'':' Could not cache catalogs in this browser.'}`,
+    errors.size||repositoryConfigWarning||iconWarning||!cacheSaved?'error':''
   );
   $('refreshRepos').disabled=false;
 }
 
 $('payloadSearch').oninput=renderPayloads;
+$('favoritesOnly').onclick=()=>{favoritesOnly=!favoritesOnly;renderPayloads()};
 $('refreshRepos').onclick=()=>refreshRepositories(true);
 setInterval(()=>{
   if(repositoryErrors.size&&!$('refreshRepos').disabled&&document.visibilityState==='visible'){
@@ -802,7 +1353,9 @@ $('repoForm').onsubmit=async event=>{
     const cacheSaved=saveRepositoryCatalogCache();
     $('repoForm').reset();$('repoForm').hidden=true;$('addRepoToggle').hidden=false;
     renderRepositories();renderPayloads();
-    setRepositoryStatus(`Added ${catalog.name} (${catalog.payloads.length} payloads).${cacheSaved?'':' The catalog could not be cached in this browser.'}`,cacheSaved?'':'error');
+    await refreshRepositoryIcons();
+    const iconWarning=repositoryIconWarning();
+    setRepositoryStatus(`Added ${catalog.name} (${catalog.payloads.length} payloads).${iconWarning?` ${iconWarning}`:''}${cacheSaved?'':' The catalog could not be cached in this browser.'}`,iconWarning||!cacheSaved?'error':'');
   }catch(error){
     console.error('Could not add payload repository:',error);
     setRepositoryStatus(`Could not add repository: ${error.message||'Unknown error.'}`,'error');

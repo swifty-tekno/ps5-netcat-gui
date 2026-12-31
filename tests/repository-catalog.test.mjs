@@ -6,6 +6,8 @@ import {
   normalizeRepositoryUrl,
   parseLatestReleaseCatalog,
   parseRepositoryCatalog,
+  parseRepositoryIcons,
+  resolveRepositoryAssetUrl,
   searchPayloads,
 } from '../public/repository-catalog.mjs';
 
@@ -34,6 +36,11 @@ test('default sources include official, NG, and community catalogs', () => {
     DEFAULT_REPOSITORIES[1].url,
     'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json',
   );
+  assert.equal(DEFAULT_REPOSITORIES[0].iconsUrl, 'https://itsplk.github.io/ps5-payloads-mirror/icons.json');
+  assert.equal(
+    DEFAULT_REPOSITORIES[1].iconsUrl,
+    'https://corgan2222.github.io/PS5-Repository-List/json/payload_icons.json',
+  );
 });
 
 test('builds a safe payload catalog from the latest GitHub ELF release', () => {
@@ -50,6 +57,8 @@ test('builds a safe payload catalog from the latest GitHub ELF release', () => {
   assert.equal(catalog.payloads[0].filename, 'shadowmountplus.elf');
   assert.equal(catalog.payloads[0].category, 'Games');
   assert.equal(catalog.payloads[0].port, 10101);
+  assert.equal(catalog.payloads[0].id, source.repository);
+  assert.equal(catalog.payloads[0].source, `https://github.com/${source.repository}`);
   assert.throws(() => parseLatestReleaseCatalog({
     tag_name: 'v2',
     assets: [{ name: 'other.elf', browser_download_url: 'https://github.com/Fenix46/ShadowMountPlus-14.23/releases/download/v2/other.elf' }],
@@ -75,6 +84,33 @@ test('parses wrapped catalogs and falls back to the source host for a missing na
   const bare = parseRepositoryCatalog([entry], sourceUrl);
   assert.equal(bare.name, 'example.com');
   assert.equal(bare.payloads.length, 1);
+});
+
+test('resolves catalog icon URLs relative to their source without allowing HTTPS downgrade', () => {
+  assert.equal(
+    resolveRepositoryAssetUrl('icons.json', sourceUrl),
+    'https://example.com/icons.json',
+  );
+  assert.equal(
+    parseRepositoryCatalog({ icons_url: '../payload_icons.json', payloads: [entry] }, sourceUrl).iconsUrl,
+    'https://example.com/payload_icons.json',
+  );
+  assert.equal(resolveRepositoryAssetUrl('http://example.com/icons.json', sourceUrl), '');
+  assert.equal(resolveRepositoryAssetUrl('data:image/png;base64,AA==', sourceUrl), '');
+});
+
+test('accepts only bounded base64 image data URI icons', () => {
+  const icons = parseRepositoryIcons({
+    icons: {
+      valid: 'data:image/png;base64,AA==',
+      vector: 'data:image/svg+xml;base64,AA==',
+      remote: 'https://example.com/icon.png',
+      unsafe: 'data:text/html;base64,AA==',
+      oversized: `data:image/png;base64,${'A'.repeat(12288)}`,
+    },
+  });
+  assert.deepEqual(Object.keys(icons), ['valid', 'vector']);
+  assert.throws(() => parseRepositoryIcons({}), /icons object/);
 });
 
 test('ignores malformed entries but requires at least one valid direct payload URL', () => {

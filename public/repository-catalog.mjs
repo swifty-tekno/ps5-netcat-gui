@@ -2,10 +2,12 @@ export const DEFAULT_REPOSITORIES = [
   {
     name: 'Official Repository',
     url: 'https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json',
+    iconsUrl: 'https://itsplk.github.io/ps5-payloads-mirror/icons.json',
   },
   {
     name: 'PS5 Payloads (NG)',
     url: 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json',
+    iconsUrl: 'https://corgan2222.github.io/PS5-Repository-List/json/payload_icons.json',
   },
   {
     name: 'kstuff-ng-p2k',
@@ -64,6 +66,21 @@ export function normalizeRepositoryUrl(value) {
   return url.href;
 }
 
+export function resolveRepositoryAssetUrl(value, sourceUrl) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const source = new URL(normalizeRepositoryUrl(sourceUrl));
+    const asset = new URL(value.trim(), source);
+    if (!['http:', 'https:'].includes(asset.protocol)
+      || asset.username || asset.password
+      || (source.protocol === 'https:' && asset.protocol !== 'https:')) return '';
+    asset.hash = '';
+    return asset.href;
+  } catch {
+    return '';
+  }
+}
+
 export function parseRepositoryCatalog(data, sourceUrl) {
   const payloads = Array.isArray(data)
     ? data
@@ -79,6 +96,9 @@ export function parseRepositoryCatalog(data, sourceUrl) {
   }
 
   const url = normalizeRepositoryUrl(sourceUrl);
+  const iconsUrl = !Array.isArray(data) && data && typeof data === 'object'
+    ? resolveRepositoryAssetUrl(data.icons_url, url)
+    : '';
   const fallbackName = new URL(url).hostname;
   const name = !Array.isArray(data) && typeof data.name === 'string' && data.name.trim()
     ? data.name.trim()
@@ -116,7 +136,24 @@ export function parseRepositoryCatalog(data, sourceUrl) {
     throw new Error('Repository contains no valid payload entries.');
   }
 
-  return { name, url, payloads: entries, skipped: payloads.length - entries.length };
+  return { name, url, iconsUrl, payloads: entries, skipped: payloads.length - entries.length };
+}
+
+export function parseRepositoryIcons(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)
+    || !data.icons || typeof data.icons !== 'object' || Array.isArray(data.icons)) {
+    throw new Error('Icon catalog must contain an icons object.');
+  }
+  const entries = Object.entries(data.icons);
+  if (entries.length > 4096) throw new Error('Icon catalog contains more than 4096 entries.');
+  const icons = Object.create(null);
+  const imagePattern = /^data:image\/(?:png|jpeg|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/;
+  for (const [key, value] of entries) {
+    if (!key || key.length > 127 || typeof value !== 'string' || value.length > 12288
+      || !imagePattern.test(value)) continue;
+    icons[key] = value;
+  }
+  return icons;
 }
 
 export function parseLatestReleaseCatalog(release, source) {
@@ -153,9 +190,11 @@ export function parseLatestReleaseCatalog(release, source) {
     url,
     skipped: 0,
     payloads: [{
+      id: source.repository,
       name: source.payloadName || source.name,
       filename: asset.name,
       url: payloadUrl,
+      source: `https://github.com/${source.repository}`,
       version: release.tag_name.trim(),
       description: source.description || '',
       category: source.category || '',
@@ -164,6 +203,7 @@ export function parseLatestReleaseCatalog(release, source) {
       source_name: source.name,
       source_url: url,
     }],
+    iconsUrl: '',
   };
 }
 
