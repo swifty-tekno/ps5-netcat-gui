@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_REPOSITORIES,
   DEFAULT_REPOSITORY,
+  getPayloadAuthor,
   normalizeRepositoryUrl,
   parseLatestReleaseCatalog,
   parseMirroredReleaseCatalog,
@@ -122,6 +123,15 @@ test('parses wrapped catalogs and falls back to the source host for a missing na
   const bare = parseRepositoryCatalog([entry], sourceUrl);
   assert.equal(bare.name, 'example.com');
   assert.equal(bare.payloads.length, 1);
+});
+
+test('gets a payload author or falls back to its GitHub repository', () => {
+  assert.equal(getPayloadAuthor({ author: '  Fenix46  ', source: 'https://github.com/owner/repo' }), 'Fenix46');
+  assert.equal(
+    getPayloadAuthor({ url: 'https://github.com/owner/repo/releases/download/v1/payload.elf' }),
+    'owner/repo',
+  );
+  assert.equal(getPayloadAuthor({ url: 'https://example.com/payload.elf' }), '');
 });
 
 test('resolves catalog icon URLs relative to their source without allowing HTTPS downgrade', () => {

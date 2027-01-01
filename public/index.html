@@ -165,6 +165,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .payload-version{flex:0 1 auto;max-width:100%;min-width:0;padding:3px 6px;border-radius:6px;background:var(--field);color:var(--txt);font:10px var(--mono);overflow-wrap:anywhere}
 .payload-filename{overflow-wrap:anywhere;color:var(--mut);font:10px var(--mono)}
 .payload-description{color:var(--mut);font:12px/1.4 var(--sans)}
+.payload-author{color:var(--mut);font:10px var(--mono);overflow-wrap:anywhere}
 .payload-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .payload-tag{max-width:100%;padding:3px 6px;border-radius:6px;background:var(--field);color:var(--mut);font:9px var(--mono);overflow-wrap:anywhere}
 .payload-stars{color:var(--star)}
@@ -303,7 +304,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 <footer>No relay, no install. Everything runs in this page: browser → PS5 elfldr over HTTP.</footer>
 
 <script type="module">
-import { DEFAULT_REPOSITORIES, normalizeRepositoryUrl, parseMirroredReleaseCatalog, parseRepositoryCatalog, parseRepositoryIcons, resolveRepositoryAssetUrl, searchPayloads } from './repository-catalog.mjs';
+import { DEFAULT_REPOSITORIES, getPayloadAuthor, normalizeRepositoryUrl, parseMirroredReleaseCatalog, parseRepositoryCatalog, parseRepositoryIcons, resolveRepositoryAssetUrl, searchPayloads } from './repository-catalog.mjs';
 const $=id=>document.getElementById(id);
 const term=$('term'); let okCount=+localStorage.okCount||0, ctl=null;
 $('sCount').textContent=okCount;
@@ -974,8 +975,14 @@ function makePayloadCard(payload){
     description.className='payload-description';description.textContent=payload.description;
     details.append(description);
   }
+  const author=getPayloadAuthor(payload);
+  if(author){
+    const authorLine=document.createElement('span');
+    authorLine.className='payload-author';authorLine.textContent=`AUTHOR · ${author}`;
+    details.append(authorLine);
+  }
   const metadata=document.createElement('span');metadata.className='payload-meta';
-  for(const value of [payload.category,payload.author]){
+  for(const value of [payload.category]){
     if(value)metadata.append(makePayloadTag(value));
   }
   if(Number.isFinite(payload.stars)&&payload.stars>0){

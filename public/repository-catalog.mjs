@@ -145,6 +145,25 @@ export function parseRepositoryCatalog(data, sourceUrl) {
   return { name, url, iconsUrl, payloads: entries, skipped: payloads.length - entries.length };
 }
 
+export function getPayloadAuthor(payload) {
+  if (typeof payload?.author === 'string' && payload.author.trim()) return payload.author.trim();
+
+  for (const value of [payload?.source, payload?.source_direct, payload?.url]) {
+    if (typeof value !== 'string') continue;
+    try {
+      const url = new URL(value);
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (url.hostname === 'github.com' && parts.length >= 2) {
+        return `${parts[0]}/${parts[1].replace(/\.git$/i, '')}`;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return '';
+}
+
 export function parseRepositoryIcons(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)
     || !data.icons || typeof data.icons !== 'object' || Array.isArray(data.icons)) {
