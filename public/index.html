@@ -208,6 +208,9 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .detail-readme code{padding:1px 4px;border-radius:4px;background:var(--subtle);font:11px var(--mono)}
 .detail-readme pre code{padding:0;background:transparent}
 .detail-readme a{color:var(--acc3)}
+.detail-readme img{max-width:100%;height:auto;vertical-align:middle}
+.detail-readme table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.detail-readme th,.detail-readme td{padding:6px;border:1px solid var(--line)}
 .detail-readme-status{color:var(--mut);font:11px var(--mono)}
 @media(max-width:600px){
   .catalog-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -1105,6 +1108,69 @@ function appendMarkdownInline(container,text,baseUrl){
   container.append(document.createTextNode(text.slice(lastIndex)));
 }
 
+const README_HTML_TAGS=new Set([
+  'a','b','blockquote','br','center','code','del','details','div','em','h1','h2','h3','h4','h5','h6',
+  'hr','i','img','kbd','li','ol','p','pre','s','section','small','span','strong','sub','summary','sup',
+  'table','tbody','td','tfoot','th','thead','tr','u','ul',
+]);
+const README_VOID_TAGS=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+const README_BLOCKED_TAGS=new Set(['audio','button','embed','form','iframe','input','math','object','script','style','svg','template','video']);
+
+function readmeHtmlDepth(html){
+  const source=html.replace(/<!--[\s\S]*?-->/g,'');
+  const tags=/<\/?([a-z][a-z0-9:-]*)\b[^>]*>/gi;
+  let depth=0,match;
+  while((match=tags.exec(source))){
+    const name=match[1].toLowerCase();
+    if(README_VOID_TAGS.has(name))continue;
+    depth+=match[0][1]==='/'?-1:1;
+  }
+  return depth;
+}
+
+function appendSafeReadmeHtml(container,html,baseUrl){
+  const parsed=new DOMParser().parseFromString(html,'text/html');
+  const appendNode=(parent,node)=>{
+    if(node.nodeType===Node.TEXT_NODE){
+      parent.append(document.createTextNode(node.nodeValue||''));return;
+    }
+    if(node.nodeType!==Node.ELEMENT_NODE)return;
+    const tag=node.tagName.toLowerCase();
+    if(README_BLOCKED_TAGS.has(tag))return;
+    if(!README_HTML_TAGS.has(tag)){
+      for(const child of node.childNodes)appendNode(parent,child);
+      return;
+    }
+    const element=document.createElement(tag);
+    if(tag==='a'){
+      const href=safeExternalUrl(node.getAttribute('href'),baseUrl);
+      if(href){element.href=href;element.target='_blank';element.rel='noopener noreferrer'}
+    }
+    if(tag==='img'){
+      const src=safeExternalUrl(node.getAttribute('src'),baseUrl);
+      if(!src){
+        const alt=node.getAttribute('alt');
+        if(alt)parent.append(document.createTextNode(alt));
+        return;
+      }
+      element.src=src;element.loading='lazy';element.referrerPolicy='no-referrer';
+    }
+    for(const name of ['alt','title']){
+      const value=node.getAttribute(name);
+      if(value)element.setAttribute(name,value);
+    }
+    for(const name of ['width','height']){
+      const value=node.getAttribute(name);
+      if(value&&/^\d{1,4}$/.test(value))element.setAttribute(name,String(Math.min(Number(value),4096)));
+    }
+    const align=node.getAttribute('align');
+    if(align&&['center','left','right'].includes(align.toLowerCase()))element.style.textAlign=align.toLowerCase();
+    for(const child of node.childNodes)appendNode(element,child);
+    parent.append(element);
+  };
+  for(const node of parsed.body.childNodes)appendNode(container,node);
+}
+
 function renderPayloadReadme(container,markdown,baseUrl){
   container.textContent='';
   const lines=markdown.split(/\r?\n/);
@@ -1120,13 +1186,24 @@ function renderPayloadReadme(container,markdown,baseUrl){
     const pre=document.createElement('pre'),code=document.createElement('code');
     code.textContent=codeLines.join('\n');pre.append(code);container.append(pre);codeLines=null;
   };
-  for(const line of lines){
+  for(let index=0;index<lines.length;index++){
+    const line=lines[index];
     if(codeLines){
       if(/^```/.test(line))appendCode();
       else codeLines.push(line);
       continue;
     }
     if(/^```/.test(line)){flushParagraph();flushList();codeLines=[];continue}
+    if(/^\s*<(?:!--|[a-z][a-z0-9:-]*\b)/i.test(line)){
+      flushParagraph();flushList();
+      const htmlLines=[line];
+      let depth=readmeHtmlDepth(line);
+      while(depth>0&&index+1<lines.length){
+        const next=lines[++index];
+        htmlLines.push(next);depth+=readmeHtmlDepth(next);
+      }
+      appendSafeReadmeHtml(container,htmlLines.join('\n'),baseUrl);continue;
+    }
     if(!line.trim()){flushParagraph();flushList();continue}
     const heading=line.match(/^(#{1,6})\s+(.+)$/);
     if(heading){
