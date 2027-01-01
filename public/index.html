@@ -106,6 +106,11 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .quick{margin-top:22px}
 .catalog-card,.favorites-card{grid-column:1/-1}
 .favorites-card[hidden]{display:none}
+.favorites-card>summary{cursor:pointer;list-style:none;margin-bottom:0}
+.favorites-card>summary::-webkit-details-marker{display:none}
+.favorites-card>summary::after{content:'⌄';color:var(--mut);font:16px var(--mono)}
+.favorites-card[open]>summary{margin-bottom:18px}
+.favorites-card[open]>summary::after{content:'⌃'}
 .favorites-card .qgrid{margin-top:0}
 .catalog-card .quick{margin-top:0}
 .catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
@@ -264,10 +269,10 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
     </section>
   </div>
 
-  <section class="card favorites-card" id="favoritesSection" hidden>
-    <div class="ct"><span>FAVORITES</span><span id="favoriteCount"></span></div>
+  <details class="card favorites-card" id="favoritesSection" hidden open>
+    <summary class="ct"><span>FAVORITES</span><span id="favoriteCount"></span></summary>
     <div class="qgrid" id="favoritePayloads"></div>
-  </section>
+  </details>
 
   <section class="card catalog-card">
       <div class="ct"><span>PAYLOAD CATALOG</span><span>SEARCH &amp; SEND</span></div>
@@ -951,7 +956,7 @@ function makePayloadTag(value,extraClass=''){
   return tag;
 }
 
-function makePayloadCard(payload){
+function makePayloadCard(payload,showSource=false){
   const card=document.createElement('article'),button=document.createElement('button');
   const details=document.createElement('span'),titleRow=document.createElement('span');
   const name=document.createElement('span'),filename=document.createElement('span');
@@ -982,7 +987,7 @@ function makePayloadCard(payload){
     details.append(authorLine);
   }
   const metadata=document.createElement('span');metadata.className='payload-meta';
-  for(const value of [payload.category]){
+  for(const value of [payload.category,showSource?payload.source_name:'']){
     if(value)metadata.append(makePayloadTag(value));
   }
   if(Number.isFinite(payload.stars)&&payload.stars>0){
@@ -1014,7 +1019,7 @@ function renderFavorites(){
   section.hidden=!favorites.length;
   $('favoriteCount').textContent=`${favorites.length} saved`;
   container.textContent='';
-  favorites.forEach(payload=>container.append(makePayloadCard(payload)));
+  favorites.forEach(payload=>container.append(makePayloadCard(payload,true)));
 }
 
 function safeExternalUrl(value,baseUrl){
