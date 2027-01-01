@@ -105,6 +105,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .fallback a{display:block;text-align:center;text-decoration:none}
 .quick{margin-top:22px}
 .catalog-card,.favorites-card{grid-column:1/-1}
+.scroll-prompt{grid-column:1/-1;padding:4px 0;color:var(--mut);font:11px var(--mono);letter-spacing:.12em;text-align:center}
 .favorites-card[hidden]{display:none}
 .favorites-card>summary{cursor:pointer;list-style:none;margin-bottom:0}
 .favorites-card>summary::-webkit-details-marker{display:none}
@@ -164,6 +165,9 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .payload-icon{display:grid;place-items:center;flex:0 0 60px;width:60px;height:60px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--acc);font:700 20px var(--mono);object-fit:cover}
 .payload-favorite{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--mut);cursor:pointer;font:22px/1 var(--mono)}
 .payload-favorite:hover,.payload-favorite[aria-pressed="true"]{border-color:var(--star);color:var(--star)}
+.payload-card.has-details-action .payload-card-open{padding-bottom:42px}
+.payload-card-details{position:absolute;right:10px;bottom:10px;z-index:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--mut);cursor:pointer;font:9px var(--mono)}
+.payload-card-details:hover{border-color:var(--acc3);color:var(--acc3)}
 .payload-content{display:grid;gap:5px;min-width:0;flex:1}
 .payload-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;flex-wrap:wrap}
 .payload-name{min-width:0;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
@@ -269,6 +273,8 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
     </section>
   </div>
 
+  <p class="scroll-prompt">SCROLL DOWN FOR PAYLOADS ↓</p>
+
   <details class="card favorites-card" id="favoritesSection" hidden open>
     <summary class="ct"><span>FAVORITES</span><span id="favoriteCount"></span></summary>
     <div class="qgrid" id="favoritePayloads"></div>
@@ -347,7 +353,12 @@ function log(msg,cls='m'){const t=new Date().toLocaleTimeString();term.innerHTML
 function out(txt){term.innerHTML+=`<span class="o">${txt.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')}</span>`;term.scrollTop=term.scrollHeight}
 const target=()=>({ip:$('ip').value.trim(),port:+$('port').value});
 const valid=()=>/^https?:\/\/\S+$/i.test($('purl').value.trim())&&target().ip&&target().port>0&&target().port<65536;
-const refresh=()=>{$('send').disabled=!!ctl||!valid();document.querySelectorAll('#payloadGroups .payload-card-open,#payloadDetail .detail-send').forEach(b=>b.disabled=!!ctl||!valid());Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'})};
+const refresh=()=>{
+  $('send').disabled=!!ctl||!valid();
+  document.querySelectorAll('#payloadGroups .payload-card-open,#payloadDetail .detail-send').forEach(b=>b.disabled=!!ctl||!valid());
+  document.querySelectorAll('#favoritePayloads .payload-card-open').forEach(b=>b.disabled=!!ctl);
+  Object.assign(localStorage,{ip:target().ip,port:$('port').value,purl:$('purl').value.trim(),args:$('args').value,pipe:$('pipe').checked?'1':'0'});
+};
 const hostPart=ip=>ip.includes(':')&&!ip.startsWith('[')?`[${ip}]`:ip;
 const ps5url=(ip,port,path)=>`http://${hostPart(ip)}:${port}${path}`;
 
@@ -962,7 +973,9 @@ function makePayloadCard(payload,showSource=false){
   const name=document.createElement('span'),filename=document.createElement('span');
   card.className='payload-card';
   button.className='payload-card-open';button.type='button';
-  button.title=`View details for ${payload.name}`;
+  button.title=showSource?`Send ${payload.name} to PS5`:`View details for ${payload.name}`;
+  button.setAttribute('aria-label',button.title);
+  if(showSource)button.disabled=!!ctl;
   const icon=makePayloadIcon(payload);
   details.className='payload-content';
   titleRow.className='payload-title-row';
@@ -995,8 +1008,17 @@ function makePayloadCard(payload,showSource=false){
   }
   if(metadata.childNodes.length)details.append(metadata);
   button.append(icon,details);
-  button.onclick=()=>openPayloadDetails(payload);
+  button.onclick=()=>showSource?sendCatalogPayload(payload):openPayloadDetails(payload);
   card.append(makeFavoriteButton(payload),button);
+  if(showSource){
+    card.classList.add('has-details-action');
+    const detailsButton=document.createElement('button');
+    detailsButton.className='payload-card-details';detailsButton.type='button';
+    detailsButton.textContent='DETAILS ↗';
+    detailsButton.setAttribute('aria-label',`View details for ${payload.name}`);
+    detailsButton.onclick=()=>openPayloadDetails(payload);
+    card.append(detailsButton);
+  }
   return card;
 }
 
@@ -1222,6 +1244,13 @@ function openPayloadDetails(payload){
   loadPayloadReadme(payload);
 }
 
+function sendCatalogPayload(payload){
+  $('purl').value=payload.url;refresh();
+  if(!valid())return log('enter the PS5 IP and port first','w');
+  log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
+  send();
+}
+
 function renderPayloadDetail(payload){
   const detail=$('payloadDetail');
   detail.textContent='';
@@ -1250,12 +1279,7 @@ function renderPayloadDetail(payload){
   const sendButton=document.createElement('button');
   sendButton.className='btn pri detail-send';sendButton.type='button';sendButton.textContent='SEND TO PS5';
   sendButton.disabled=!!ctl||!valid();
-  sendButton.onclick=()=>{
-    $('purl').value=payload.url;refresh();
-    if(!valid())return log('enter the PS5 IP and port first','w');
-    log(`catalog send: ${payload.name}${payload.version?' '+payload.version:''}`,'p');
-    send();
-  };
+  sendButton.onclick=()=>sendCatalogPayload(payload);
   actions.append(sendButton);
   const payloadLink=document.createElement('a');
   payloadLink.className='detail-link';payloadLink.href=payload.url;payloadLink.target='_blank';
