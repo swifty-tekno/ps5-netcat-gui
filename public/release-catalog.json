@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T23:54:10.510Z",
+  "generatedAt": "2027-01-01T01:14:28.125Z",
   "repositories": [
     {
       "url": "https://github.com/Pharaoh2k/kstuff-ng-p2k/releases/latest/download/repo.json",
@@ -67,6 +67,28 @@
           "icon_key": "2d83b692b57d424d0165cad9be37d9e0abe47a17dca0d7c6b9c05c30c4a0ab90",
           "source_name": "Fenix46/ShadowMountPlus-14.23",
           "source_url": "https://github.com/Fenix46/ShadowMountPlus-14.23"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/eymenhuda/elnino-autoloader",
+      "name": "ElNino Autoloader",
+      "iconsUrl": "",
+      "payloads": [
+        {
+          "id": "eymenhuda/elnino-autoloader",
+          "name": "ElNino Autoloader",
+          "filename": "eymenhuda-elninoautoloader.elf",
+          "url": "https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.8/eymenhuda-elninoautoloader.elf",
+          "source": "https://github.com/eymenhuda/elnino-autoloader",
+          "version": "elnino-v1.0.8",
+          "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42.",
+          "category": "Autoloader",
+          "author": "eymenhuda",
+          "port": "",
+          "icon_key": "",
+          "source_name": "ElNino Autoloader",
+          "source_url": "https://github.com/eymenhuda/elnino-autoloader"
         }
       ]
     }

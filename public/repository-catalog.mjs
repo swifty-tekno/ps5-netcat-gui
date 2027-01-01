@@ -51,6 +51,17 @@ export const DEFAULT_REPOSITORIES = [
     author: 'Fenix46',
     port: 10101,
   },
+  {
+    name: 'ElNino Autoloader',
+    url: 'https://github.com/eymenhuda/elnino-autoloader',
+    type: 'github-release',
+    repository: 'eymenhuda/elnino-autoloader',
+    apiUrl: 'https://api.github.com/repos/eymenhuda/elnino-autoloader/releases/latest',
+    assetName: 'eymenhuda-elninoautoloader.elf',
+    description: 'Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42.',
+    category: 'Autoloader',
+    author: 'eymenhuda',
+  },
 ];
 export const DEFAULT_REPOSITORY = DEFAULT_REPOSITORIES[0];
 

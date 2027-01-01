@@ -33,6 +33,7 @@ test('default sources include official, NG, and community catalogs', () => {
     'ElKerninoStuff (kstuff-ng 14.xx)',
     'ViceFX (windystrife)',
     'Fenix46/ShadowMountPlus-14.23',
+    'ElNino Autoloader',
   ]);
   assert.equal(
     DEFAULT_REPOSITORIES[1].url,
@@ -46,6 +47,7 @@ test('default sources include official, NG, and community catalogs', () => {
   const kstuff = DEFAULT_REPOSITORIES[2];
   const elkernino = DEFAULT_REPOSITORIES[3];
   const shadowMount = DEFAULT_REPOSITORIES[5];
+  const elnino = DEFAULT_REPOSITORIES[6];
   assert.equal(
     kstuff.iconUrl,
     'https://raw.githubusercontent.com/Pharaoh2k/kstuff-ng-p2k/main/.github/assets/kstuff-ng.svg',
@@ -59,6 +61,9 @@ test('default sources include official, NG, and community catalogs', () => {
   assert.equal(elkernino.apiUrl, undefined);
   assert.equal(shadowMount.iconKey, '2d83b692b57d424d0165cad9be37d9e0abe47a17dca0d7c6b9c05c30c4a0ab90');
   assert.equal(shadowMount.iconSourceUrl, DEFAULT_REPOSITORIES[1].url);
+  assert.equal(elnino.repository, 'eymenhuda/elnino-autoloader');
+  assert.equal(elnino.apiUrl, 'https://api.github.com/repos/eymenhuda/elnino-autoloader/releases/latest');
+  assert.equal(elnino.assetName, 'eymenhuda-elninoautoloader.elf');
 });
 
 test('loads mirrored release entries without needing a browser GitHub API request', () => {
@@ -106,6 +111,21 @@ test('builds a safe payload catalog from the latest GitHub ELF release', () => {
     tag_name: 'v2',
     assets: [{ name: 'shadowmountplus.elf', browser_download_url: 'https://example.com/shadowmountplus.elf' }],
   }, source), /unexpected release download URL/);
+});
+
+test('resolves the latest ElNino Autoloader release asset', () => {
+  const source = DEFAULT_REPOSITORIES.find(({ name }) => name === 'ElNino Autoloader');
+  const catalog = parseLatestReleaseCatalog({
+    tag_name: 'elnino-v1.0.8',
+    assets: [{
+      name: 'eymenhuda-elninoautoloader.elf',
+      browser_download_url: 'https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.8/eymenhuda-elninoautoloader.elf',
+    }],
+  }, source);
+  assert.equal(catalog.payloads[0].name, 'ElNino Autoloader');
+  assert.equal(catalog.payloads[0].filename, 'eymenhuda-elninoautoloader.elf');
+  assert.equal(catalog.payloads[0].url, 'https://github.com/eymenhuda/elnino-autoloader/releases/download/elnino-v1.0.8/eymenhuda-elninoautoloader.elf');
+  assert.equal(catalog.payloads[0].version, 'elnino-v1.0.8');
 });
 
 test('normalizes valid source URLs and rejects unsupported or credentialed URLs', () => {
