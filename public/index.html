@@ -135,6 +135,7 @@ footer{text-align:center;color:var(--mut);font-family:var(--mono);font-size:12px
 .repo-url{overflow:hidden;margin-top:3px;color:var(--mut);font:11px var(--mono);text-overflow:ellipsis;white-space:nowrap}
 .repo-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .repo-action.visibility{width:auto;padding:0 9px;font-size:10px;letter-spacing:.04em}
+.repo-action.copy-url{width:auto;padding:0 9px;font-size:10px;letter-spacing:.04em}
 .repo-default{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--err);font:600 10px var(--mono);letter-spacing:.08em}
 .repo-action{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--subtle);color:var(--txt);cursor:pointer;font:700 16px var(--mono)}
 .repo-action:hover:not(:disabled){border-color:var(--acc3);color:var(--acc3)}
@@ -552,6 +553,39 @@ function setRepositoryStatus(message,state=''){
   $('repoStatus').dataset.state=state;
 }
 
+async function copyRepositoryUrl(source){
+  const url=source.displayUrl||source.url;
+  let copied=false,errorMessage='';
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(url);
+      copied=true;
+    }
+  }catch(error){
+    errorMessage=error.message||'Clipboard permission was denied.';
+  }
+  if(!copied){
+    const field=document.createElement('textarea');
+    field.value=url;field.readOnly=true;
+    field.style.position='fixed';field.style.top='0';field.style.left='0';
+    field.style.width='1px';field.style.height='1px';field.style.opacity='0';
+    document.body.append(field);
+    try{
+      field.focus();field.select();field.setSelectionRange(0,field.value.length);
+      copied=document.execCommand('copy');
+    }catch(error){
+      errorMessage=error.message||'Clipboard access is unavailable.';
+    }finally{
+      field.remove();
+    }
+  }
+  if(!copied){
+    setRepositoryStatus(`Could not copy ${source.name}'s URL.${errorMessage?` ${errorMessage}`:''} Select the URL on its card to copy it manually.`,'error');
+    return;
+  }
+  setRepositoryStatus(`Copied ${source.name} URL. Paste it into Payload Manager NG's Add Source field.`);
+}
+
 function invalidateRepositoryRequest(){
   repositoryRequest++;
   $('refreshRepos').disabled=false;
@@ -804,6 +838,12 @@ function renderRepositories(){
       badge.className='repo-default';badge.textContent='DEFAULT';
       actions.append(badge);
     }
+    const copyUrl=document.createElement('button');
+    copyUrl.className='repo-action copy-url';copyUrl.type='button';copyUrl.textContent='COPY URL';
+    copyUrl.title=`Copy ${source.name} URL for Payload Manager NG`;
+    copyUrl.setAttribute('aria-label',copyUrl.title);
+    copyUrl.onclick=()=>copyRepositoryUrl(source);
+    actions.append(copyUrl);
     const hidden=hiddenRepositoryUrls.has(source.url);
     const visibility=document.createElement('button');
     visibility.className='repo-action visibility';visibility.type='button';
